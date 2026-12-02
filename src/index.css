@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variation-settings: "opsz" 14;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #062f65;
+  }
+}
+
+.font-dm {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variation-settings: "opsz" 14;
+}
+
+.font-inter {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Workspace Dark Theme (Light / Dark / System) */
+.theme-dark {
+  background-color: #0b172a !important;
+  color: #e8eef7 !important;
+}
+
+.theme-dark header,
+.theme-dark main,
+.theme-dark .bg-white {
+  background-color: #0f1f38 !important;
+  color: #e8eef7 !important;
+}
+
+.theme-dark aside {
+  background-color: #122440 !important;
+  border-color: #21375a !important;
+}
+
+.theme-dark .bg-\[\#f0f4f9\] {
+  background-color: #162b4a !important;
+}
+
+.theme-dark .bg-\[\#f8fafc\],
+.theme-dark .bg-\[\#f8fafc\]\/60,
+.theme-dark .bg-\[\#eef2f6\] {
+  background-color: #132642 !important;
+}
+
+.theme-dark .bg-\[\#fff8e5\] {
+  background-color: #2b2412 !important;
+  color: #fde68a !important;
+}
+
+.theme-dark .hover\:bg-\[\#f0f4f9\]:hover,
+.theme-dark .hover\:bg-\[\#f0f4f9\]\/60:hover,
+.theme-dark .hover\:bg-\[\#f8fafc\]:hover,
+.theme-dark .hover\:bg-\[\#e5edf7\]:hover,
+.theme-dark .hover\:bg-white\/80:hover,
+.theme-dark .hover\:bg-white:hover {
+  background-color: #1e3a63 !important;
+  color: #ffffff !important;
+}
+
+.theme-dark .hover\:text-\[\#062f65\]:hover {
+  color: #ffffff !important;
+}
+
+.theme-dark .border-\[\#dde5ef\],
+.theme-dark .border-\[\#d9e2ee\],
+.theme-dark .border-\[\#c7d3e3\],
+.theme-dark .divide-\[\#dde5ef\] > * {
+  border-color: #21375a !important;
+}
+
+.theme-dark .text-\[\#062f65\] {
+  color: #e8eef7 !important;
+}
+
+.theme-dark .text-\[\#536477\],
+.theme-dark .text-\[\#546b8c\] {
+  color: #9cb0cc !important;
+}
+
+.theme-dark input,
+.theme-dark textarea,
+.theme-dark select,
+.theme-dark .themed-select-trigger,
+.theme-dark .themed-select-menu {
+  background-color: #0b172a !important;
+  color: #e8eef7 !important;
+  border-color: #2a436d !important;
+}
+
+.theme-dark .themed-select-option {
+  color: #e8eef7 !important;
+}
+
+.theme-dark .themed-select-option:hover,
+.theme-dark .themed-select-option[aria-selected="true"] {
+  background-color: #162b4a !important;
+}
+
+.theme-dark footer {
+  background-color: #0f1f38 !important;
+}
