@@ -8,6 +8,8 @@ type ContactItem = {
   id: string;
   name: string;
   phone: string;
+  category: string;
+  leadSource: string;
   outcome: string;
   added: string;
 };
@@ -25,6 +27,8 @@ export function ContactsScreen() {
   const [showAddress, setShowAddress] = useState(false);
   const [address, setAddress] = useState('');
   const [leadStatus, setLeadStatus] = useState('Active');
+  const [category, setCategory] = useState('Inbound Lead');
+  const [leadSource, setLeadSource] = useState('Website');
   const [selectedCsvName, setSelectedCsvName] = useState<string | null>(null);
 
   const filtered = contacts.filter(
@@ -42,6 +46,8 @@ export function ContactsScreen() {
     setShowAddress(false);
     setAddress('');
     setLeadStatus('Active');
+    setCategory('Inbound Lead');
+    setLeadSource('Website');
     setShowAddModal(false);
   };
 
@@ -105,6 +111,8 @@ export function ContactsScreen() {
               <tr>
                 <th className="px-6 py-3.5">Name</th>
                 <th className="px-6 py-3.5">Phone</th>
+                <th className="px-6 py-3.5">Category</th>
+                <th className="px-6 py-3.5">Lead source</th>
                 <th className="px-6 py-3.5">Outcome</th>
                 <th className="px-6 py-3.5">Added</th>
               </tr>
@@ -114,6 +122,8 @@ export function ContactsScreen() {
                 <tr key={c.id}>
                   <td className="px-6 py-4 font-medium text-[#062f65]">{c.name}</td>
                   <td className="px-6 py-4 text-[#536477]">{c.phone}</td>
+                  <td className="px-6 py-4 text-[#062f65]">{c.category}</td>
+                  <td className="px-6 py-4 text-[#536477]">{c.leadSource}</td>
                   <td className="px-6 py-4 text-[#062f65]">{c.outcome}</td>
                   <td className="px-6 py-4 text-[#536477]">{c.added}</td>
                 </tr>
@@ -195,6 +205,8 @@ export function ContactsScreen() {
                       id: `C-${prev.length + 1}`,
                       name: selectedCsvName ? `Imported (${selectedCsvName})` : 'Arc Studio',
                       phone: '+1 312 555 0142',
+                      category: 'Imported Batch',
+                      leadSource: 'CSV Import',
                       outcome: 'Qualified',
                       added: 'Just now',
                     },
@@ -230,6 +242,8 @@ export function ContactsScreen() {
                   id: `C-${prev.length + 1}`,
                   name: fullName,
                   phone: newPhone.trim() || '+1 312 555 0142',
+                  category,
+                  leadSource,
                   outcome: leadStatus,
                   added: 'Just now',
                 },
@@ -342,6 +356,29 @@ export function ContactsScreen() {
                   className="mt-2.5 h-[36px] w-full rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] outline-none focus:border-[#062f65]"
                 />
               )}
+            </div>
+
+            <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[#062f65]">Category</span>
+                <ThemedSelect
+                  ariaLabel="Category"
+                  value={category}
+                  options={['Inbound Lead', 'VIP Client', 'Renewal', 'Partner', 'Prospect']}
+                  onChange={setCategory}
+                  className="w-full"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[#062f65]">Lead source</span>
+                <ThemedSelect
+                  ariaLabel="Lead source"
+                  value={leadSource}
+                  options={['Website', 'WhatsApp', 'Phone Call', 'Referral', 'Instagram', 'Walk-in']}
+                  onChange={setLeadSource}
+                  className="w-full"
+                />
+              </div>
             </div>
 
             <div className="mt-3.5 flex flex-col gap-1.5">

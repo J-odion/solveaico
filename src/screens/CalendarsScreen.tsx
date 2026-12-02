@@ -11,7 +11,7 @@ type CalendarItem = {
   availability: string;
 };
 
-type ExternalProvider = 'calcom' | 'calendly' | 'driive' | null;
+type ExternalProvider = 'google' | 'apple' | 'calcom' | 'calendly' | 'driive' | null;
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
@@ -207,7 +207,7 @@ export function CalendarsScreen({
           onClick={() => setShowChooserModal(false)}
         >
           <div
-            className="w-full max-w-[460px] rounded-[14px] border border-[#dde5ef] bg-white p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-[14px] border border-[#dde5ef] bg-white p-5 shadow-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -253,6 +253,24 @@ export function CalendarsScreen({
 
             <div className="mt-2.5 flex flex-col gap-2.5">
               {[
+                {
+                  id: 'google' as const,
+                  name: 'Google Calendar',
+                  badge: 'G',
+                  badgeBg: 'bg-[#1a73e8] text-white',
+                  fieldLabel: 'Google Workspace or Gmail address',
+                  placeholder: 'team@yourcompany.com',
+                  hint: 'Connects via Google OAuth to sync live slots and send calendar invites.',
+                },
+                {
+                  id: 'apple' as const,
+                  name: 'Apple Calendar',
+                  badge: '',
+                  badgeBg: 'bg-[#111827] text-white',
+                  fieldLabel: 'Apple ID & App-Specific Password',
+                  placeholder: 'name@icloud.com · xxxx-xxxx-xxxx-xxxx',
+                  hint: 'appleid.apple.com → Sign-In and Security → App-Specific Passwords (CalDAV).',
+                },
                 {
                   id: 'calcom' as const,
                   name: 'Cal.com',

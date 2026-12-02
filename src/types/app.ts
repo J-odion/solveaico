@@ -22,6 +22,8 @@ export type RouteScreen =
   | 'dashboard-approvals'
   | 'dashboard-billing'
   | 'dashboard-calls'
+  | 'dashboard-whatsapp'
+  | 'dashboard-sequences'
   | 'dashboard-contacts'
   | 'dashboard-roadmap'
   | 'dashboard-subaccounts'
@@ -51,6 +53,7 @@ export type BusinessProfile = {
 export type ConnectionsState = {
   email: boolean;
   phone: boolean;
+  whatsapp: boolean;
   calendar: boolean;
 };
 

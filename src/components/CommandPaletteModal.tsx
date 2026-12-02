@@ -14,6 +14,8 @@ const COMMAND_ITEMS: CommandItem[] = [
   { id: 'dashboard-approvals', label: 'Actions', group: 'Workspace', hint: 'Approvals, escalations & follow-ups' },
   { id: 'dashboard-billing', label: 'Billing', group: 'Workspace', hint: 'Plan, minutes & cards' },
   { id: 'dashboard-calls', label: 'Call history', group: 'Workspace', hint: 'Calls & outcomes' },
+  { id: 'dashboard-whatsapp', label: 'WhatsApp chats', group: 'Workspace', hint: 'WhatsApp threads & replies' },
+  { id: 'dashboard-sequences', label: 'Call sequences', group: 'Workspace', hint: 'Simultaneous & 300-contact batch calls' },
   { id: 'dashboard-contacts', label: 'Contacts', group: 'Workspace', hint: 'Leads & records' },
   { id: 'dashboard-roadmap', label: 'Roadmap', group: 'Workspace', hint: 'Upcoming features' },
   { id: 'dashboard-subaccounts', label: 'Sub-accounts', group: 'Workspace', hint: 'Client workspaces' },

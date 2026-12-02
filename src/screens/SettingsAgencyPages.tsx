@@ -620,6 +620,17 @@ export function SettingsConfigurationPage({
     directionNote: profile.directionNote,
   });
 
+  const [autonomyLevel, setAutonomyLevel] = useState(50);
+
+  const autonomyLabel =
+    autonomyLevel <= 25
+      ? 'Supervised · Drafts & asks before acting'
+      : autonomyLevel <= 60
+      ? 'Balanced · Handles routine tasks, asks on exceptions'
+      : autonomyLevel <= 85
+      ? 'High Autonomy · Acts within policy, summarizes after'
+      : 'Full Autopilot · Executes end-to-end 24/7';
+
   return (
     <div>
       <h1 className="text-[30px] font-medium text-[#062f65]">Configuration</h1>
@@ -732,6 +743,65 @@ export function SettingsConfigurationPage({
               />
             </div>
           </div>
+
+          {/* Autonomy Level Slider */}
+          <div className="rounded-[12px] border border-[#dde5ef] bg-white p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[18px] font-medium text-[#062f65]">Autonomy level</h2>
+                <p className="mt-1 text-[13px] text-[#536477]">
+                  Slide to set how independently Amara handles calls, chats, and bookings.
+                </p>
+              </div>
+              <span className="rounded-full bg-[#fff8e5] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
+                {autonomyLevel}%
+              </span>
+            </div>
+
+            <div className="mt-5">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={autonomyLevel}
+                onChange={(e) => setAutonomyLevel(Number(e.target.value))}
+                aria-label="Amara autonomy level"
+                className="h-2 w-full cursor-pointer accent-[#062f65]"
+              />
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { label: 'Supervised', val: 25 },
+                  { label: 'Balanced', val: 50 },
+                  { label: 'High', val: 75 },
+                  { label: 'Autopilot', val: 100 },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setAutonomyLevel(preset.val)}
+                    className={`cursor-pointer rounded-[8px] border px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                      autonomyLevel === preset.val
+                        ? 'border-[#062f65] bg-[#062f65] text-white'
+                        : 'border-[#dde5ef] bg-[#f8fafc] text-[#062f65] hover:bg-[#f0f4f9]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[13px] font-medium text-[#062f65]">{autonomyLabel}</p>
+            </div>
+
+            <div className="mt-4 flex justify-end border-t border-[#dde5ef] pt-4">
+              <ActionButton
+                label="Apply autonomy"
+                arrow="↗"
+                variant="navy"
+                onClick={() => onSaved(`Autonomy level set to ${autonomyLevel}%`)}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Right column: Channel connections */}
@@ -746,6 +816,7 @@ export function SettingsConfigurationPage({
                 [
                   { key: 'email', label: 'Email inbox', desc: 'Customer enquiries' },
                   { key: 'phone', label: 'Business number', desc: 'Calls & SMS' },
+                  { key: 'whatsapp', label: 'WhatsApp Business', desc: '24/7 chats & voice notes' },
                   { key: 'calendar', label: 'Calendar', desc: 'Discovery call booking' },
                 ] as const
               ).map((ch) => {

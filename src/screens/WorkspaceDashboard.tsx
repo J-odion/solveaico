@@ -5,6 +5,7 @@ import imgHomeIcon from '../assets/icon-home.svg';
 import imgApprovalIcon from '../assets/icon-approval-small.svg';
 import imgBillingIcon from '../assets/icon-billing.svg';
 import imgCallsIcon from '../assets/icon-calls.svg';
+import imgConversationIcon from '../assets/icon-conversation.svg';
 import imgContactsIcon from '../assets/icon-contacts.svg';
 import imgRoadmapIcon from '../assets/icon-roadmap.svg';
 import imgAccountsIcon from '../assets/icon-accounts.svg';
@@ -18,6 +19,8 @@ import { ApprovalsScreen } from './ApprovalsScreen';
 import { BillingScreen } from './BillingScreen';
 import { DashboardAnalyticsScreen } from './DashboardAnalyticsScreen';
 import { CallHistoryScreen } from './CallHistoryScreen';
+import { WhatsAppChatsScreen } from './WhatsAppChatsScreen';
+import { CallSequencesScreen } from './CallSequencesScreen';
 import { ContactsScreen } from './ContactsScreen';
 import { RoadmapScreen } from './RoadmapScreen';
 import { SubAccountsScreen } from './SubAccountsScreen';
@@ -34,6 +37,8 @@ export type WorkspaceTab =
   | 'dashboard-approvals'
   | 'dashboard-billing'
   | 'dashboard-calls'
+  | 'dashboard-whatsapp'
+  | 'dashboard-sequences'
   | 'dashboard-contacts'
   | 'dashboard-roadmap'
   | 'dashboard-subaccounts'
@@ -83,6 +88,8 @@ function WorkspaceShell({
     },
     { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
     { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Call history' },
+    { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp chats' },
+    { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Call sequences' },
     { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
     { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
     { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Sub-accounts' },
@@ -245,29 +252,29 @@ function WorkspaceShell({
       </header>
 
       <div className="flex w-full flex-col lg:flex-row">
-        {/* Desktop Left Sidebar */}
+        {/* Desktop Left Sidebar — Ultra-compact for smaller screens */}
         <aside
-          className={`hidden shrink-0 flex-col justify-between border-r border-[#dde5ef] bg-[#f0f4f9] px-3 py-5 transition-all duration-200 lg:sticky lg:top-[88px] lg:z-50 lg:flex lg:h-[calc(100vh-88px)] lg:overflow-visible ${
-            isCompact ? 'lg:w-[76px]' : 'lg:w-[232px]'
+          className={`hidden shrink-0 flex-col justify-between border-r border-[#dde5ef] bg-[#f0f4f9] px-2 py-3 transition-all duration-200 lg:sticky lg:top-[88px] lg:z-50 lg:flex lg:h-[calc(100vh-88px)] lg:overflow-visible ${
+            isCompact ? 'lg:w-[58px]' : 'lg:w-[196px]'
           }`}
         >
           <div>
-            <div className={`flex items-center pb-3 pt-1 ${isCompact ? 'justify-center' : 'justify-between px-3'}`}>
+            <div className={`flex items-center pb-2 pt-0.5 ${isCompact ? 'justify-center' : 'justify-between px-2'}`}>
               {!isCompact && (
-                <p className="text-[11px] font-bold tracking-wider text-[#536477]">WORKSPACE</p>
+                <p className="text-[10px] font-bold tracking-wider text-[#536477]">WORKSPACE</p>
               )}
               <button
                 type="button"
                 onClick={onToggleCompact}
                 aria-label={isCompact ? 'Expand sidebar' : 'Compact sidebar'}
                 title={isCompact ? 'Expand sidebar' : 'Compact sidebar'}
-                className="hidden size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[12px] text-[#536477] hover:bg-white/80 hover:text-[#062f65] lg:flex"
+                className="hidden size-[22px] cursor-pointer items-center justify-center rounded-[6px] text-[11px] text-[#536477] hover:bg-white/80 hover:text-[#062f65] lg:flex"
               >
                 {isCompact ? '»' : '«'}
               </button>
             </div>
 
-            <nav className="flex flex-row gap-1.5 overflow-x-auto lg:flex-col lg:overflow-visible">
+            <nav className="flex flex-row gap-0.5 overflow-x-auto lg:flex-col lg:overflow-visible">
               {navItems.map((item) => {
                 const isActive = item.id === activeTab;
                 return (
@@ -275,8 +282,8 @@ function WorkspaceShell({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className={`group relative flex h-[44px] shrink-0 cursor-pointer items-center rounded-[8px] text-left text-[14px] transition-colors ${
-                      isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-3'
+                    className={`group relative flex h-[32px] shrink-0 cursor-pointer items-center rounded-[7px] text-left text-[12.5px] transition-colors ${
+                      isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-2.5'
                     } ${
                       isActive
                         ? 'bg-[#fff8e5] font-medium text-[#062f65]'
@@ -284,14 +291,14 @@ function WorkspaceShell({
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-[11px] hidden h-[22px] w-[3px] rounded-r bg-[#f9b300] lg:block" />
+                      <span className="absolute left-0 top-[7px] hidden h-[18px] w-[3px] rounded-r bg-[#f9b300] lg:block" />
                     )}
-                    <span className="flex items-center gap-3">
-                      <img alt="" className="size-[20px] shrink-0" src={item.iconSrc} />
+                    <span className="flex items-center gap-2.5">
+                      <img alt="" className="size-[15px] shrink-0" src={item.iconSrc} />
                       {!isCompact && <span className="whitespace-nowrap">{item.label}</span>}
                     </span>
                     {!isCompact && item.badge !== undefined && (
-                      <span className="rounded-full bg-[#062f65]/10 px-2 py-0.5 text-[11px] font-bold text-[#062f65]">
+                      <span className="rounded-full bg-[#062f65]/10 px-1.5 py-0.2 text-[10px] font-bold text-[#062f65]">
                         {item.badge}
                       </span>
                     )}
@@ -500,6 +507,22 @@ export function WorkspaceDashboard({
       return (
         <WorkspaceShell activeTab="dashboard-calls" breadcrumbLabel="Call history" rightAction={helpButton} {...shellProps}>
           <CallHistoryScreen />
+        </WorkspaceShell>
+      );
+    }
+
+    if (screen === 'dashboard-whatsapp') {
+      return (
+        <WorkspaceShell activeTab="dashboard-whatsapp" breadcrumbLabel="WhatsApp chats" rightAction={helpButton} {...shellProps}>
+          <WhatsAppChatsScreen />
+        </WorkspaceShell>
+      );
+    }
+
+    if (screen === 'dashboard-sequences') {
+      return (
+        <WorkspaceShell activeTab="dashboard-sequences" breadcrumbLabel="Call sequences" rightAction={helpButton} {...shellProps}>
+          <CallSequencesScreen />
         </WorkspaceShell>
       );
     }

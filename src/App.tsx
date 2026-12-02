@@ -118,6 +118,8 @@ const VALID_SCREENS = new Set<RouteScreen>([
   'dashboard-approvals',
   'dashboard-billing',
   'dashboard-calls',
+  'dashboard-whatsapp',
+  'dashboard-sequences',
   'dashboard-contacts',
   'dashboard-roadmap',
   'dashboard-subaccounts',
@@ -324,6 +326,7 @@ export default function App() {
   const [connections, setConnections] = useState<ConnectionsState>({
     email: false,
     phone: false,
+    whatsapp: false,
     calendar: false,
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -438,6 +441,8 @@ export default function App() {
     screen === 'dashboard-approvals' ||
     screen === 'dashboard-billing' ||
     screen === 'dashboard-calls' ||
+    screen === 'dashboard-whatsapp' ||
+    screen === 'dashboard-sequences' ||
     screen === 'dashboard-contacts' ||
     screen === 'dashboard-roadmap' ||
     screen === 'dashboard-subaccounts' ||
