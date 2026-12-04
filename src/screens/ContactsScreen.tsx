@@ -3,49 +3,81 @@ import imgContactsIcon from '../assets/icon-contacts.svg';
 import { ActionButton } from '../components/ActionButton';
 import { AmaraLiveWidget } from '../components/AmaraLiveWidget';
 import { ThemedSelect } from '../components/ThemedSelect';
-
-type ContactItem = {
-  id: string;
-  name: string;
-  phone: string;
-  category: string;
-  leadSource: string;
-  outcome: string;
-  added: string;
-};
+import { useWorkspace } from '../context/WorkspaceContext';
 
 export function ContactsScreen() {
-  const [contacts, setContacts] = useState<ContactItem[]>([]);
+  const { contacts, addContact, workspaces } = useWorkspace();
   const [search, setSearch] = useState('');
+  const [workspaceFilter, setWorkspaceFilter] = useState('All workspaces');
+  const [dateFilter, setDateFilter] = useState('Last 30 days');
+  const [outcomeFilter, setOutcomeFilter] = useState('All outcomes');
+  const [scopeFilter, setScopeFilter] = useState('All contacts');
+  const [nextCallFilter, setNextCallFilter] = useState('All schedules');
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [timezone, setTimezone] = useState('Same as the sub-account');
+  const [timezone, setTimezone] = useState('Same as the workspace');
   const [showAddress, setShowAddress] = useState(false);
   const [address, setAddress] = useState('');
-  const [leadStatus, setLeadStatus] = useState('Active');
+  const [leadStatus, setLeadStatus] = useState<'Qualified' | 'Pending' | 'Booked'>('Pending');
   const [category, setCategory] = useState('Inbound Lead');
   const [leadSource, setLeadSource] = useState('Website');
   const [selectedCsvName, setSelectedCsvName] = useState<string | null>(null);
 
-  const filtered = contacts.filter(
-    (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.phone.toLowerCase().includes(search.toLowerCase())
-  );
+  const workspaceOptions = ['All workspaces', ...workspaces.map((w) => w.name)];
+
+  const filtered = contacts.filter((c) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.phone.toLowerCase().includes(q) ||
+      c.id.toLowerCase().includes(q) ||
+      c.category.toLowerCase().includes(q);
+    const matchesWorkspace = workspaceFilter === 'All workspaces' || c.workspace === workspaceFilter;
+    const matchesDate =
+      dateFilter === 'Last 30 days'
+        ? c.daysAgo <= 30
+        : dateFilter === 'Last 7 days'
+          ? c.daysAgo <= 7
+          : dateFilter === 'Today'
+            ? c.daysAgo === 0
+            : true;
+    const matchesOutcome = outcomeFilter === 'All outcomes' || c.outcome === outcomeFilter;
+    const matchesScope =
+      scopeFilter === 'All contacts'
+        ? true
+        : scopeFilter === 'Internal only'
+          ? Boolean(c.isInternal)
+          : !c.isInternal;
+    const matchesNextCall =
+      nextCallFilter === 'All schedules'
+        ? true
+        : nextCallFilter === 'Scheduled'
+          ? c.nextCall !== 'Unscheduled' && c.nextCall !== 'None'
+          : c.nextCall === 'Unscheduled' || c.nextCall === 'None';
+    return (
+      matchesSearch &&
+      matchesWorkspace &&
+      matchesDate &&
+      matchesOutcome &&
+      matchesScope &&
+      matchesNextCall
+    );
+  });
 
   const resetAddForm = () => {
     setFirstName('');
     setLastName('');
     setNewPhone('');
     setNewEmail('');
-    setTimezone('Same as the sub-account');
+    setTimezone('Same as the workspace');
     setShowAddress(false);
     setAddress('');
-    setLeadStatus('Active');
+    setLeadStatus('Pending');
     setCategory('Inbound Lead');
     setLeadSource('Website');
     setShowAddModal(false);
@@ -85,15 +117,36 @@ export function ContactsScreen() {
           placeholder="Search by name, phone or ID"
           className="h-[38px] w-full rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] text-[#062f65] placeholder-[#536477] outline-none focus:border-[#062f65] sm:w-[288px]"
         />
-        {['Sub-account', 'Last 30 days', 'Outcome', 'Internal contacts', 'Next call'].map((label) => (
-          <ThemedSelect
-            key={label}
-            ariaLabel={label}
-            value={label}
-            options={[label]}
-            onChange={() => {}}
-          />
-        ))}
+        <ThemedSelect
+          ariaLabel="Workspace"
+          value={workspaceFilter}
+          options={workspaceOptions}
+          onChange={setWorkspaceFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Date range"
+          value={dateFilter}
+          options={['Last 30 days', 'Last 7 days', 'Today', 'All time']}
+          onChange={setDateFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Outcome"
+          value={outcomeFilter}
+          options={['All outcomes', 'Qualified', 'Booked', 'Pending']}
+          onChange={setOutcomeFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Contact scope"
+          value={scopeFilter}
+          options={['All contacts', 'External leads', 'Internal only']}
+          onChange={setScopeFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Next call"
+          value={nextCallFilter}
+          options={['All schedules', 'Scheduled', 'Unscheduled']}
+          onChange={setNextCallFilter}
+        />
       </div>
 
       {filtered.length === 0 ? (
@@ -125,7 +178,7 @@ export function ContactsScreen() {
                   <td className="px-6 py-4 text-[#062f65]">{c.category}</td>
                   <td className="px-6 py-4 text-[#536477]">{c.leadSource}</td>
                   <td className="px-6 py-4 text-[#062f65]">{c.outcome}</td>
-                  <td className="px-6 py-4 text-[#536477]">{c.added}</td>
+                  <td className="px-6 py-4 text-[#536477]">{c.lastTouch}</td>
                 </tr>
               ))}
             </tbody>
@@ -200,18 +253,16 @@ export function ContactsScreen() {
               <button
                 type="button"
                 onClick={() => {
-                  setContacts((prev) => [
-                    {
-                      id: `C-${prev.length + 1}`,
-                      name: selectedCsvName ? `Imported (${selectedCsvName})` : 'Arc Studio',
-                      phone: '+1 312 555 0142',
-                      category: 'Imported Batch',
-                      leadSource: 'CSV Import',
-                      outcome: 'Qualified',
-                      added: 'Just now',
-                    },
-                    ...prev,
-                  ]);
+                  addContact({
+                    name: selectedCsvName ? `Imported (${selectedCsvName})` : 'Arc Studio',
+                    phone: '+234 803 555 0142',
+                    email: '',
+                    workspace: workspaces[0]?.name || 'Northstar Studio',
+                    category: 'Imported Batch',
+                    leadSource: 'CSV Import',
+                    outcome: 'Qualified',
+                    nextCall: 'Unscheduled',
+                  });
                   setSelectedCsvName(null);
                   setShowImportModal(false);
                 }}
@@ -237,18 +288,16 @@ export function ContactsScreen() {
               e.preventDefault();
               if (!newPhone.trim() && !firstName.trim()) return;
               const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ') || 'New Lead';
-              setContacts((prev) => [
-                {
-                  id: `C-${prev.length + 1}`,
-                  name: fullName,
-                  phone: newPhone.trim() || '+1 312 555 0142',
-                  category,
-                  leadSource,
-                  outcome: leadStatus,
-                  added: 'Just now',
-                },
-                ...prev,
-              ]);
+              addContact({
+                name: fullName,
+                phone: newPhone.trim() || '+234 803 555 0142',
+                email: newEmail.trim(),
+                workspace: workspaces[0]?.name || 'Northstar Studio',
+                category,
+                leadSource,
+                outcome: leadStatus,
+                nextCall: 'Unscheduled',
+              });
               resetAddForm();
             }}
           >
@@ -268,10 +317,10 @@ export function ContactsScreen() {
             </div>
 
             <div className="mt-3 flex items-center gap-2 text-[13px]">
-              <span className="text-[#536477]">Sub-account</span>
+              <span className="text-[#536477]">Workspace</span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f0f4f9] px-2.5 py-0.5 font-medium text-[#062f65]">
                 <span className="size-2 rounded-full bg-[#062f65]" />
-                Main Workspace
+                {workspaces[0]?.name || 'Northstar Studio'}
               </span>
             </div>
 
@@ -386,8 +435,8 @@ export function ContactsScreen() {
               <ThemedSelect
                 ariaLabel="Lead status"
                 value={leadStatus}
-                options={['Active', 'Qualified', 'Follow-up', 'Do Not Call']}
-                onChange={setLeadStatus}
+                options={['Pending', 'Qualified', 'Booked']}
+                onChange={(val) => setLeadStatus(val as 'Qualified' | 'Pending' | 'Booked')}
                 className="w-full"
               />
             </div>

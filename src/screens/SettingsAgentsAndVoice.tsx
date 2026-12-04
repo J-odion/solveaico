@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActionButton } from '../components/ActionButton';
 import { OrbitGraphic } from '../components/OrbitGraphic';
+import { playVoicePreview } from '../utils/audioPreview';
 import { ThemedSelect } from '../components/ThemedSelect';
 
 type VoiceStep = 'agents' | 'hear-voice' | 'clone-consent' | 'clone-record' | 'clone-review' | 'voice-approved' | 'preset';
@@ -153,11 +154,13 @@ export function SettingsAgentsAndVoice({
                 if (isRecording) {
                   setIsRecording(false);
                   setRecordingDone(true);
+                  playVoicePreview('Sample voice profile captured and ready for review.');
                 } else {
                   setIsRecording(true);
                   setTimeout(() => {
                     setIsRecording(false);
                     setRecordingDone(true);
+                    playVoicePreview('Sample voice profile captured and ready for review.');
                   }, 1200);
                 }
               }}

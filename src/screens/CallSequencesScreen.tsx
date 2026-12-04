@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActionButton } from '../components/ActionButton';
 import { AmaraLiveWidget } from '../components/AmaraLiveWidget';
 import { ThemedSelect } from '../components/ThemedSelect';
+import { useWorkspace } from '../context/WorkspaceContext';
 
 type BatchContact = {
   id: string;
@@ -10,26 +11,10 @@ type BatchContact = {
   category: string;
 };
 
-type CampaignRun = {
-  id: string;
-  name: string;
-  contactsCount: number;
-  scheduleSlot: string;
-  reminderChannel: string;
-  status: 'Scheduled' | 'Running';
-};
-
 const MAX_BATCH_CONTACTS = 300;
 
-const SAMPLE_CONTACTS: BatchContact[] = [
-  { id: 'c-1', name: 'Tunde Bakare', phone: '+234 809 555 0142', category: 'Inbound Lead' },
-  { id: 'c-2', name: 'Kemi Adeyemi', phone: '+234 803 555 0118', category: 'VIP Client' },
-  { id: 'c-3', name: 'Zainab Bello', phone: '+44 7700 900412', category: 'Renewal' },
-  { id: 'c-4', name: 'David Okafor', phone: '+234 805 555 0190', category: 'Prospect' },
-  { id: 'c-5', name: 'Chidi Nwosu', phone: '+234 812 555 0164', category: 'Inbound Lead' },
-];
-
 export function CallSequencesScreen() {
+  const { contacts: workspaceContacts, campaigns, addCampaign } = useWorkspace();
   const [sequenceName, setSequenceName] = useState('Discovery Call + Reminder Sequence');
   const [voiceAgent, setVoiceAgent] = useState('Amara · Nigerian English');
   const [callScript, setCallScript] = useState(
@@ -44,9 +29,17 @@ export function CallSequencesScreen() {
   const [scheduleWindow, setScheduleWindow] = useState('15 mins after call');
   const [customTimeSlot, setCustomTimeSlot] = useState('09:00 – 17:00 WAT');
 
-  const [batchContacts, setBatchContacts] = useState<BatchContact[]>(SAMPLE_CONTACTS.slice(0, 3));
+  const quickContacts: BatchContact[] = workspaceContacts.map((c) => ({
+    id: c.id,
+    name: c.name,
+    phone: c.phone,
+    category: c.category,
+  }));
+
+  const [batchContacts, setBatchContacts] = useState<BatchContact[]>(() =>
+    quickContacts.slice(0, 3)
+  );
   const [bulkInput, setBulkInput] = useState('');
-  const [campaigns, setCampaigns] = useState<CampaignRun[]>([]);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const showToast = (type: 'success' | 'error', message: string) => {
@@ -113,17 +106,13 @@ export function CallSequencesScreen() {
       showToast('error', 'Add at least 1 contact to launch a batch call campaign.');
       return;
     }
-    setCampaigns((prev) => [
-      {
-        id: `camp-${Date.now()}`,
-        name: sequenceName.trim(),
-        contactsCount: batchContacts.length,
-        scheduleSlot: `${scheduleWindow} (${customTimeSlot})`,
-        reminderChannel,
-        status: 'Running',
-      },
-      ...prev,
-    ]);
+    addCampaign({
+      name: sequenceName.trim(),
+      contactsCount: batchContacts.length,
+      scheduleSlot: `${scheduleWindow} (${customTimeSlot})`,
+      reminderChannel,
+      status: 'Running',
+    });
     showToast('success', `Batch campaign launched for ${batchContacts.length} contacts.`);
   };
 
@@ -292,7 +281,7 @@ export function CallSequencesScreen() {
 
             <p className="mt-3 text-[12px] text-[#536477]">Quick-select workspace contacts:</p>
             <div className="mt-2 flex flex-col gap-2">
-              {SAMPLE_CONTACTS.map((c) => {
+              {quickContacts.map((c) => {
                 const checked = batchContacts.some((b) => b.id === c.id);
                 return (
                   <button

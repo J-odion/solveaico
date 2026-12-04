@@ -42,7 +42,7 @@ const SHIPPED_ITEMS: RoadmapItem[] = [
   },
   {
     id: 's2',
-    title: 'TFU Live (BETA)',
+    title: 'Amara Live (BETA)',
     desc: 'More human sounding AI Agents coming soon.',
     votes: 0,
     locked: true,
