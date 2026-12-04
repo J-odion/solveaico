@@ -4,6 +4,7 @@ import imgRefreshIcon from '../assets/icon-refresh.svg';
 import imgSendIcon from '../assets/icon-send.svg';
 import { AmaraLiveWidget } from '../components/AmaraLiveWidget';
 import { ThemedSelect } from '../components/ThemedSelect';
+import { useWorkspace } from '../context/WorkspaceContext';
 
 type WhatsAppMessage = { sender: 'lead' | 'amara' | 'you'; text: string; time: string };
 
@@ -49,7 +50,7 @@ const INITIAL_THREADS: WhatsAppThread[] = [
       { sender: 'lead', text: 'Can we get a 15% discount for an annual multi-seat plan?', time: '11:32' },
       {
         sender: 'amara',
-        text: 'Thanks Kemi! I have escalated your 15% annual request to our team in Actions Hub and will confirm shortly.',
+        text: 'Thanks Kemi! I have escalated your 15% annual request to our team in Approvals and will confirm shortly.',
         time: '11:32',
       },
     ],
@@ -74,19 +75,20 @@ const INITIAL_THREADS: WhatsAppThread[] = [
 ];
 
 export function WhatsAppChatsScreen() {
+  const { workspaces, pushApproval, pushFeedItem } = useWorkspace();
   const [threads, setThreads] = useState<WhatsAppThread[]>(INITIAL_THREADS);
   const [selectedId, setSelectedId] = useState<string>(INITIAL_THREADS[0].id);
   const [reply, setReply] = useState('');
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState('Last 30 days');
-  const [subAccount, setSubAccount] = useState('Sub-account');
+  const [subAccount, setSubAccount] = useState('All workspaces');
   const [status, setStatus] = useState('Status');
   const [outcome, setOutcome] = useState('Outcome');
 
   const clearFilters = () => {
     setSearch('');
     setDateRange('Last 30 days');
-    setSubAccount('Sub-account');
+    setSubAccount('All workspaces');
     setStatus('Status');
     setOutcome('Outcome');
   };
@@ -100,7 +102,8 @@ export function WhatsAppChatsScreen() {
       t.messages.some((m) => m.text.toLowerCase().includes(q));
     const matchesStatus = status === 'Status' || t.status === status;
     const matchesOutcome = outcome === 'Outcome' || t.outcome === outcome;
-    return matchesQuery && matchesStatus && matchesOutcome;
+    const matchesWorkspace = subAccount === 'All workspaces' || t.subAccount === subAccount;
+    return matchesQuery && matchesStatus && matchesOutcome && matchesWorkspace;
   });
 
   const activeThread = filtered.find((t) => t.id === selectedId) ?? filtered[0] ?? null;
@@ -119,6 +122,12 @@ export function WhatsAppChatsScreen() {
           : t
       )
     );
+    pushFeedItem({
+      title: `Manual WhatsApp reply to ${activeThread.name}`,
+      detail: trimmed,
+      mode: 'Manual Override',
+      targetScreen: 'dashboard-whatsapp',
+    });
     setReply('');
   };
 
@@ -158,7 +167,7 @@ export function WhatsAppChatsScreen() {
         />
         {[
           { value: dateRange, set: setDateRange, opts: ['Last 30 days', 'Last 7 days', 'Last 90 days'] },
-          { value: subAccount, set: setSubAccount, opts: ['Sub-account', 'Northstar Studio', 'Main Workspace'] },
+          { value: subAccount, set: setSubAccount, opts: ['All workspaces', ...workspaces.map((w) => w.name)] },
           { value: status, set: setStatus, opts: ['Status', 'Active', 'Resolved', 'Escalated'] },
           { value: outcome, set: setOutcome, opts: ['Outcome', 'Qualified', 'Booked', 'Pending'] },
         ].map((f, idx) => (
@@ -189,7 +198,7 @@ export function WhatsAppChatsScreen() {
                   type="button"
                   onClick={() => setSelectedId(thread.id)}
                   className={`flex cursor-pointer flex-col gap-1.5 p-4 text-left transition-colors ${
-                    selected ? 'bg-[#fff8e5]' : 'hover:bg-[#f0f4f9]'
+                    selected ? 'bg-[#e8f0fb]' : 'hover:bg-[#f0f4f9]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -221,9 +230,27 @@ export function WhatsAppChatsScreen() {
                     {activeThread.phone} · {activeThread.subAccount}
                   </p>
                 </div>
-                <span className="rounded-full bg-[#e8f4ed] px-3 py-1 text-[11px] font-medium text-[#26734c]">
-                  WhatsApp · {activeThread.status}
-                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pushApproval({
+                        title: `Review WhatsApp thread with ${activeThread.name}`,
+                        contactName: activeThread.name,
+                        channel: 'WhatsApp',
+                        summary: activeThread.messages[activeThread.messages.length - 1]?.text || 'Escalated from WhatsApp',
+                        proposedAction: 'Approve custom reply or take over manually',
+                        confidence: 'Escalated by operator',
+                      });
+                    }}
+                    className="cursor-pointer rounded-[8px] border border-[#dde5ef] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-[#062f65] hover:bg-[#f0f4f9]"
+                  >
+                    Escalate to Approvals
+                  </button>
+                  <span className="rounded-full bg-[#e8f4ed] px-3 py-1 text-[11px] font-medium text-[#26734c]">
+                    WhatsApp · {activeThread.status}
+                  </span>
+                </div>
               </div>
 
               <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">

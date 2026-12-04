@@ -2,34 +2,19 @@ import { useState } from 'react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
 import { ThemedSelect } from '../components/ThemedSelect';
-
-type SubAccount = {
-  id: string;
-  name: string;
-  locationId: string;
-  campaigns: number;
-  status: 'Live' | 'Paused';
-};
+import { useWorkspace } from '../context/WorkspaceContext';
 
 export function SubAccountsScreen({ businessName }: { businessName: string }) {
-  const [accounts, setAccounts] = useState<SubAccount[]>([
-    {
-      id: 'sub-1',
-      name: businessName,
-      locationId: 'nat_47b3765b938ba3640e74',
-      campaigns: 1,
-      status: 'Live',
-    },
-  ]);
+  const { workspaces, addWorkspace, toggleWorkspaceStatus } = useWorkspace();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All statuses');
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState('');
 
-  const filtered = accounts.filter((a) => {
+  const filtered = workspaces.filter((a) => {
     const matchesSearch =
       a.name.toLowerCase().includes(search.toLowerCase()) ||
-      a.locationId.toLowerCase().includes(search.toLowerCase());
+      a.workspaceCode.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === 'All statuses' || a.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -45,10 +30,10 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-[8px] border border-[#dde5ef] bg-[#f0f4f9] px-4 py-2 text-[13px] font-medium text-[#062f65] whitespace-pre-wrap">
-            {`Total  ${accounts.length}`}
+            {`Total  ${workspaces.length}`}
           </span>
           <ActionButton
-            label="Add sub-account"
+            label="Add workspace"
             arrow="↗"
             variant="navy"
             onClick={() => setShowAdd((p) => !p)}
@@ -62,22 +47,13 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!newName.trim()) return;
-            setAccounts((prev) => [
-              ...prev,
-              {
-                id: `sub-${Date.now()}`,
-                name: newName.trim(),
-                locationId: `nat_${Math.random().toString(16).slice(2, 18)}`,
-                campaigns: 0,
-                status: 'Live',
-              },
-            ]);
+            addWorkspace(newName.trim());
             setNewName('');
             setShowAdd(false);
           }}
         >
           <label className="flex flex-1 flex-col gap-1 text-[12px] font-medium text-[#062f65]">
-            Sub-account name
+            Workspace name
             <input
               type="text"
               required
@@ -87,7 +63,7 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
               className="h-[38px] rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[14px] outline-none focus:border-[#062f65]"
             />
           </label>
-          <ActionButton type="submit" label="Create sub-account" arrow="↗" variant="navy" />
+          <ActionButton type="submit" label="Create workspace" arrow="↗" variant="navy" />
         </form>
       )}
 
@@ -96,7 +72,7 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search sub-accounts…"
+          placeholder="Search workspaces…"
           className="h-[38px] w-full rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] text-[#062f65] placeholder-[#536477] outline-none focus:border-[#062f65] sm:w-[310px]"
         />
         <ThemedSelect
@@ -112,8 +88,8 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
           <thead className="border-b border-[#dde5ef] bg-[#f0f4f9] text-[12px] font-medium text-[#536477]">
             <tr>
               <th className="px-6 py-3.5">Name</th>
-              <th className="px-6 py-3.5">Location</th>
-              <th className="px-6 py-3.5">Campaigns</th>
+              <th className="px-6 py-3.5">Workspace ID</th>
+              <th className="px-6 py-3.5">Workflows</th>
               <th className="px-6 py-3.5">Status</th>
               <th className="px-6 py-3.5">Actions</th>
             </tr>
@@ -127,8 +103,8 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
                     <span className="font-medium text-[#062f65]">{acc.name}</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-mono text-[12px] text-[#536477]">{acc.locationId}</td>
-                <td className="px-6 py-4 text-[#062f65]">{acc.campaigns}</td>
+                <td className="px-6 py-4 font-mono text-[12px] text-[#536477]">{acc.workspaceCode}</td>
+                <td className="px-6 py-4 text-[#062f65]">{acc.workflows}</td>
                 <td className="px-6 py-4">
                   <span
                     className={`rounded-full px-3 py-1 text-[12px] font-medium ${
@@ -143,13 +119,7 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
                 <td className="px-6 py-4">
                   <button
                     type="button"
-                    onClick={() =>
-                      setAccounts((prev) =>
-                        prev.map((a) =>
-                          a.id === acc.id ? { ...a, status: a.status === 'Live' ? 'Paused' : 'Live' } : a
-                        )
-                      )
-                    }
+                    onClick={() => toggleWorkspaceStatus(acc.id)}
                     className="cursor-pointer text-[13px] font-medium text-[#062f65] hover:underline"
                   >
                     {acc.status === 'Live' ? 'Pause' : 'Resume'}
@@ -162,7 +132,7 @@ export function SubAccountsScreen({ businessName }: { businessName: string }) {
       </div>
 
       <p className="mt-4 text-[13px] text-[#536477]">
-        {filtered.length} {filtered.length === 1 ? 'sub-account' : 'sub-accounts'}
+        {filtered.length} {filtered.length === 1 ? 'workspace' : 'workspaces'}
       </p>
     </div>
   );

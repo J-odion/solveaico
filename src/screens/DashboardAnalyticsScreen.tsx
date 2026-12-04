@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import imgSettingsIcon from '../assets/icon-settings.svg';
-import imgRefreshIcon from '../assets/icon-refresh.svg';
-import imgCallsIcon from '../assets/icon-calls.svg';
+import { ActionButton } from '../components/ActionButton';
 import { AmaraLiveWidget } from '../components/AmaraLiveWidget';
 import { ThemedSelect } from '../components/ThemedSelect';
+import { useWorkspace } from '../context/WorkspaceContext';
 import type { RouteScreen } from '../types/app';
 import type { SettingsSectionId } from './SettingsScreen';
 
@@ -12,378 +11,319 @@ type DashboardAnalyticsScreenProps = {
   onOpenSettingsSection?: (section: SettingsSectionId) => void;
 };
 
-const FILTER_OPTIONS = {
-  view: ['Select View', 'Executive', 'Operations'],
-  projects: ['All Projects', 'Northstar Studio', 'Inbound Desk'],
-  campaigns: ['All Campaigns', 'Website Enquiries', 'Discovery Calls'],
-  range: ['Last 30 days', 'Last 7 days', 'Last 90 days'],
-};
-
 export function DashboardAnalyticsScreen({
   onNavigate,
   onOpenSettingsSection,
 }: DashboardAnalyticsScreenProps) {
-  const [view, setView] = useState(FILTER_OPTIONS.view[0]);
-  const [project, setProject] = useState(FILTER_OPTIONS.projects[0]);
-  const [campaign, setCampaign] = useState(FILTER_OPTIONS.campaigns[0]);
-  const [range, setRange] = useState(FILTER_OPTIONS.range[0]);
-  const [freshLeads, setFreshLeads] = useState(false);
-  const [bestWindowTab, setBestWindowTab] = useState<'Day' | 'Week' | 'All'>('Day');
+  const {
+    autonomyLevel,
+    autonomyTier,
+    workspaces,
+    agents,
+    contacts,
+    approvals,
+    pendingApprovalsCount,
+    campaigns,
+    feed,
+    runAmaraInstruction,
+  } = useWorkspace();
+
+  const [workspaceFilter, setWorkspaceFilter] = useState('All workspaces');
+  const [range, setRange] = useState('Last 30 days');
+  const [reportPrompt, setReportPrompt] = useState('');
+  const [promptResult, setPromptResult] = useState<string | null>(null);
+
+  const scopedContacts = contacts.filter((c) => {
+    const matchesWs = workspaceFilter === 'All workspaces' || c.workspace === workspaceFilter;
+    const matchesRange =
+      range === 'Last 7 days' ? c.daysAgo <= 7 : range === 'Today' ? c.daysAgo === 0 : true;
+    return matchesWs && matchesRange;
+  });
+
+  const qualifiedCount = scopedContacts.filter((c) => c.outcome === 'Qualified').length;
+  const bookedCount = scopedContacts.filter((c) => c.outcome === 'Booked').length;
+  const pendingContactCount = scopedContacts.filter((c) => c.outcome === 'Pending').length;
+
+  const autoActionsCount = feed.filter((f) => f.mode === 'Autonomous').length;
+  const approvalActionsCount = approvals.filter((a) => a.status === 'approved').length;
+  const manualTakeoverCount =
+    approvals.filter((a) => a.status === 'manual').length +
+    feed.filter((f) => f.mode === 'Manual Override').length;
+
+  const totalOperations = Math.max(1, autoActionsCount + approvalActionsCount + manualTakeoverCount);
+  const autoPct = Math.round((autoActionsCount / totalOperations) * 100);
+  const approvedPct = Math.round((approvalActionsCount / totalOperations) * 100);
+  const manualPct = Math.max(0, 100 - autoPct - approvedPct);
+
+  const activeAgents = agents.filter((a) => a.enabled).length;
+
+  const handleReportPrompt = (text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    const res = runAmaraInstruction(clean);
+    setPromptResult(res);
+    setReportPrompt('');
+  };
 
   return (
-    <div className="pb-24" data-node-id="1:2632">
-      {/* Header + Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-[10px]">
-          <h1 className="mr-2 text-[24px] font-medium text-[#062f65]">Dashboard</h1>
-          {[
-            { value: view, onChange: setView, options: FILTER_OPTIONS.view, label: 'Select view' },
-            { value: project, onChange: setProject, options: FILTER_OPTIONS.projects, label: 'All projects' },
-            { value: campaign, onChange: setCampaign, options: FILTER_OPTIONS.campaigns, label: 'All campaigns' },
-            { value: range, onChange: setRange, options: FILTER_OPTIONS.range, label: 'Date range' },
-          ].map((select) => (
-            <ThemedSelect
-              key={select.label}
-              ariaLabel={select.label}
-              value={select.value}
-              options={select.options}
-              onChange={select.onChange}
-            />
-          ))}
-
-          <div className="flex h-[38px] items-center gap-2.5 rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] font-medium text-[#062f65]">
-            <button
-              type="button"
-              onClick={() => setFreshLeads((prev) => !prev)}
-              className="flex cursor-pointer items-center gap-2.5"
-            >
-              <span>Fresh Leads</span>
-              <span
-                className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors ${
-                  freshLeads ? 'bg-[#062f65]' : 'bg-[#dde5ef]'
-                }`}
-              >
-                <span
-                  className={`inline-block size-[14px] rounded-full bg-white transition-transform ${
-                    freshLeads ? 'translate-x-[16px]' : 'translate-x-[2px]'
-                  }`}
-                />
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('dashboard-settings')}
-              aria-label="Fresh leads settings"
-              className="cursor-pointer opacity-70 hover:opacity-100"
-            >
-              <img alt="" className="size-[14px]" src={imgSettingsIcon} />
-            </button>
+    <div className="flex flex-col gap-6 pb-24" data-node-id="1:2632">
+      {/* Header + Filters */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[30px] font-medium leading-[1.3] text-[#062f65]">
+              Agent Reporting &amp; Overview
+            </h1>
+            <span className="rounded-full border border-[var(--amara-auto-border)] bg-[var(--amara-auto-bg)] px-3 py-0.5 text-[11.5px] font-semibold text-[var(--amara-auto-text)]">
+              {autonomyTier} · {autonomyLevel}%
+            </span>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              onOpenSettingsSection ? onOpenSettingsSection('configuration') : onNavigate('dashboard-settings')
-            }
-            aria-label="Edit configuration"
-            title="Edit configuration"
-            className="flex size-[38px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[14px] text-[#062f65] hover:bg-[#f0f4f9]"
-          >
-            ✎
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('dashboard-agents')}
-            aria-label="Open Lab"
-            className="flex size-[38px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[14px] text-[#062f65] hover:bg-[#f0f4f9]"
-          >
-            ⚗
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setView(FILTER_OPTIONS.view[0]);
-              setProject(FILTER_OPTIONS.projects[0]);
-              setCampaign(FILTER_OPTIONS.campaigns[0]);
-              setRange(FILTER_OPTIONS.range[0]);
-              setFreshLeads(false);
-            }}
-            aria-label="Reset filters"
-            className="flex size-[38px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white hover:bg-[#f0f4f9]"
-          >
-            <img alt="" className="size-[18px]" src={imgRefreshIcon} />
-          </button>
-        </div>
-      </div>
-
-      {/* Subheader */}
-      <div className="mt-5 flex items-center justify-between text-[14px]">
-        <p className="text-[#536477]">
-          In <span className="font-semibold text-[#062f65]">{range.toLowerCase()}</span>, here’s what came through,
-        </p>
-        <button
-          type="button"
-          onClick={() => onNavigate('dashboard-agents')}
-          className="cursor-pointer font-medium text-[#536477] hover:text-[#062f65]"
-        >
-          Lab →
-        </button>
-      </div>
-
-      {/* Top 2x2 KPIs + Recent Activity */}
-      <div className="mt-[18px] grid grid-cols-1 gap-[16px] xl:grid-cols-12">
-        <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:col-span-6">
-          {[
-            { title: 'Conversations', value: '0', sub: 'None of 0 pickups', icon: '💬' },
-            { title: 'Appointments', value: '0', sub: 'None of 0 leads', icon: '📅' },
-            { title: 'Live Transfers', value: '0', sub: 'No transfer attempts yet', icon: '↗' },
-            { title: 'Tagged', value: '0', sub: 'None of 0 conversations', icon: '🏷' },
-          ].map((kpi) => (
-            <div
-              key={kpi.title}
-              className="flex h-[142px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-[13px] font-medium text-[#536477]">{kpi.title}</p>
-                <span className="text-[14px] text-[#536477]">{kpi.icon}</span>
-              </div>
-              <p className="text-[38px] font-medium leading-none text-[#062f65]">{kpi.value}</p>
-              <p className="text-[12px] text-[#536477]">{kpi.sub}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex min-h-[300px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] xl:col-span-6">
-          <div className="flex items-center gap-2">
-            <img alt="" className="size-[18px]" src={imgCallsIcon} />
-            <h2 className="text-[14px] font-medium text-[#062f65]">Recent activity</h2>
-          </div>
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="flex size-[44px] items-center justify-center rounded-full bg-[#f0f4f9]">
-              <img alt="" className="size-[20px]" src={imgCallsIcon} />
-            </div>
-            <p className="mt-3 text-[15px] font-medium text-[#062f65]">No activity yet</p>
-            <p className="mt-1 text-[13px] text-[#536477]">
-              Call outcomes will show up here as they happen.
-            </p>
-          </div>
-          <span />
-        </div>
-      </div>
-
-      {/* 4 Conversion Metric Cards */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { title: 'Conv / Pickups (%)', value: '0.0%', sub: '0 conversations of 0 pickups', accent: 'text-[#d97706]' },
-          { title: 'Lead to Booked ⓘ', value: '0.0%', sub: '0 appointments of 0 leads', accent: 'text-[#7c3aed]' },
-          { title: 'Lead to Transfer', value: '0.0%', sub: '0 transfers of 0 leads', accent: 'text-[#eab308]' },
-          { title: 'Lead to Tagged', value: '0.0%', sub: '0 tagged of 0 leads', accent: 'text-[#10b981]' },
-        ].map((card) => (
-          <div
-            key={card.title}
-            className="flex h-[146px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium text-[#536477]">{card.title}</p>
-              <span className={`text-[14px] font-semibold ${card.accent}`}>↗</span>
-            </div>
-            <p className="text-[34px] font-medium leading-none text-[#062f65]">{card.value}</p>
-            <p className="text-[12px] text-[#536477]">{card.sub}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Call Activity */}
-      <div className="mt-[16px] flex min-h-[190px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]">
-        <h2 className="text-[14px] font-medium text-[#062f65]">Call Activity</h2>
-        <div className="py-6 text-center">
-          <p className="text-[15px] font-medium text-[#062f65]">No call activity yet</p>
-          <p className="mt-1 text-[13px] text-[#536477]">Days light up as calls are made.</p>
-        </div>
-        <span />
-      </div>
-
-      {/* Section 2: 8 Call & Outcome KPIs */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { title: 'Outbound Calls', value: '0', sub: 'None of 0 calls', icon: '↗', color: 'text-[#2563eb]' },
-          { title: 'Pickups / Calls (%)', value: '0.0%', sub: '0 pickups of 0 calls', icon: '📞', color: 'text-[#2563eb]' },
-          { title: 'Calls per Lead', value: '0', sub: '0 calls across 0 leads', icon: '↗', color: 'text-[#7c3aed]' },
-          { title: 'Total Call Time', value: '0h', sub: '0 min total', icon: '◷', color: 'text-[#2563eb]' },
-          { title: 'Avg Call Duration', value: '0s', sub: 'across 0 calls', icon: '◷', color: 'text-[#7c3aed]' },
-          { title: 'Outcomes / Conv (%)', value: '0.0%', sub: '0 outcomes of 0 conversations', icon: '↗', color: 'text-[#16a34a]' },
-          { title: 'Appts / Conv (%)', value: '0.0%', sub: '0 appointments of 0 conversations', icon: '↗', color: 'text-[#7c3aed]' },
-          { title: 'Transfers / Conv (%)', value: '0.0%', sub: '0 transfers of 0 conversations', icon: '↗', color: 'text-[#eab308]' },
-        ].map((kpi) => (
-          <div
-            key={kpi.title}
-            className="flex h-[138px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium text-[#536477]">{kpi.title}</p>
-              <span className={`text-[14px] ${kpi.color}`}>{kpi.icon}</span>
-            </div>
-            <p className="text-[34px] font-medium leading-none text-[#062f65]">{kpi.value}</p>
-            <p className="text-[12px] text-[#536477]">{kpi.sub}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Tagged / Conv + Call Status Breakdown */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-12">
-        <div className="flex h-[146px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <p className="text-[13px] font-medium text-[#536477]">Tagged / Conv (%)</p>
-            <span className="text-[14px] text-[#10b981]">↗</span>
-          </div>
-          <p className="text-[34px] font-medium leading-none text-[#062f65]">0.0%</p>
-          <p className="text-[12px] text-[#536477]">0 tagged of 0 conversations</p>
-        </div>
-
-        <div className="flex min-h-[240px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-8">
-          <h2 className="text-[14px] font-medium text-[#062f65]">Call Status Breakdown ⓘ</h2>
-          <div className="flex items-center justify-center py-6">
-            <div className="size-[132px] rounded-full border-[36px] border-[#eef2f6]" />
-          </div>
-          <span />
-        </div>
-      </div>
-
-      {/* Rate Data + Agent Performance */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-12">
-        <div className="flex min-h-[160px] flex-col items-center justify-center rounded-[12px] border border-[#dde5ef] bg-white p-6 text-center lg:col-span-6">
-          <span className="text-[20px] text-[#536477]">📊</span>
-          <p className="mt-2 text-[14px] font-medium text-[#062f65]">No rate data available</p>
-        </div>
-        <div className="flex min-h-[160px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-6">
-          <h2 className="text-[14px] font-medium text-[#062f65]">Agent Performance</h2>
-          <p className="py-6 text-center text-[13px] text-[#536477]">No agent activity in this range yet.</p>
-          <span />
-        </div>
-      </div>
-
-      {/* Section 3: Activity Trends + Overall Rates */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-12">
-        <div className="flex min-h-[300px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[14px] font-medium text-[#062f65]">Activity Trends</h2>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#536477]">
-              <span>● Leads</span>
-              <span>● Calls</span>
-              <span>● Appointments</span>
-              <span>● Transfers</span>
-              <span>● Tagged</span>
-            </div>
-          </div>
-          <p className="py-12 text-center text-[13px] text-[#536477]">
-            Trend lines appear once outbound or inbound calls run.
+          <p className="mt-1 text-[14px] text-[#536477]">
+            Real-time operational report across autonomous execution, human approvals, and channel outcomes.
           </p>
-          <span />
         </div>
 
-        <div className="flex min-h-[300px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-6">
-          <h2 className="text-[14px] font-medium text-[#062f65]">Overall Rates ⓘ</h2>
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {[
-              { label: 'Booking Rate', value: '0.0%', sub: '0 appointments of 0 leads' },
-              { label: 'Transfer Rate', value: '0.0%', sub: '0 transfers of 0 leads' },
-              { label: 'Tagged Rate', value: '0.0%', sub: '0 tagged of 0 leads' },
-            ].map((rate) => (
-              <div key={rate.label} className="rounded-[8px] border border-[#dde5ef] bg-[#f8fafc] p-3">
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="font-medium text-[#536477]">{rate.label}</span>
-                  <span className="font-semibold text-[#062f65]">{rate.value}</span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#536477]">{rate.sub}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 flex flex-col gap-2 text-[12px]">
-            {['Tagged', 'Transfers', 'Appointments', 'Conversations', 'Pickups', 'Leads'].map((row) => (
-              <div key={row} className="flex items-center gap-2">
-                <span className="w-24 shrink-0 text-[#536477]">● {row}</span>
-                <span className="h-px flex-1 border-b border-dotted border-[#c7d3e3]" />
-                <span className="font-medium text-[#062f65]">0</span>
-              </div>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ThemedSelect
+            ariaLabel="Workspace"
+            value={workspaceFilter}
+            options={['All workspaces', ...workspaces.map((w) => w.name)]}
+            onChange={setWorkspaceFilter}
+          />
+          <ThemedSelect
+            ariaLabel="Date range"
+            value={range}
+            options={['Last 30 days', 'Last 7 days', 'Today']}
+            onChange={setRange}
+          />
+          <ActionButton
+            label="Autonomy settings"
+            arrow="↗"
+            variant="outline"
+            onClick={() =>
+              onOpenSettingsSection
+                ? onOpenSettingsSection('configuration')
+                : onNavigate('dashboard-settings')
+            }
+          />
         </div>
       </div>
 
-      {/* Best Window + Total Calls / Leads Reached */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-12">
-        <div className="flex min-h-[220px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px] lg:col-span-6">
+      {/* Amara Executive Summary + Inline Action Prompt */}
+      <section className="rounded-[16px] border border-[#dde5ef] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[14px] font-medium text-[#062f65]">Best Window</h2>
-              <div className="flex rounded-[8px] border border-[#dde5ef] bg-[#f8fafc] p-0.5 text-[11px]">
-                {(['Day', 'Week', 'All'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setBestWindowTab(tab)}
-                    className={`cursor-pointer rounded-[6px] px-2.5 py-1 font-medium ${
-                      bestWindowTab === tab ? 'bg-white text-[#062f65] shadow-xs' : 'text-[#536477]'
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-[#536477]">
-              <span>● Pickup</span>
-              <span>● Convo</span>
-              <span>● Booking</span>
-              <span>● Transfer</span>
-              <span>● Tagged</span>
-            </div>
-          </div>
-          <div className="py-6 text-center">
-            <p className="text-[14px] font-medium text-[#062f65]">No calls in this period</p>
-            <p className="mt-1 text-[12px] text-[#536477]">
-              The best time to call shows up once the agent has dialled.
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#536477]">
+              AMARA EXECUTIVE SUMMARY
+            </p>
+            <p className="mt-1.5 text-[15px] leading-[1.55] text-[#062f65]">
+              {activeAgents} active agent(s) are running under <strong>{autonomyTier}</strong> mode.{' '}
+              <strong>{qualifiedCount + bookedCount}</strong> of <strong>{scopedContacts.length}</strong> contacts
+              are qualified or booked, <strong>{campaigns.length}</strong> sequence(s) are active, and{' '}
+              <strong>{pendingApprovalsCount}</strong> exception(s) await your approval.
             </p>
           </div>
-          <span />
+          <ActionButton
+            label="Open Amara Console"
+            arrow="↗"
+            variant="navy"
+            onClick={() => onNavigate('dashboard-home')}
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:col-span-6">
-          <div className="flex flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]">
-            <p className="text-[13px] font-medium text-[#536477]">Total Calls</p>
-            <p className="text-[36px] font-medium leading-none text-[#062f65]">0</p>
-            <p className="text-[12px] text-[#536477]">0.0% success rate</p>
+        <form
+          className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleReportPrompt(reportPrompt);
+          }}
+        >
+          <input
+            type="text"
+            value={reportPrompt}
+            onChange={(e) => setReportPrompt(e.target.value)}
+            placeholder="Ask Amara to act on this report (e.g. “Approve pending VIP booking” or “Launch follow-up sequence”)…"
+            className="h-[40px] flex-1 rounded-[10px] border border-[#c7d3e3] bg-[#f8fafc] px-3.5 text-[13.5px] text-[#062f65] placeholder-[#536477] outline-none focus:border-[#062f65] focus:bg-white"
+          />
+          <button
+            type="submit"
+            className="h-[40px] shrink-0 cursor-pointer rounded-[10px] bg-[#062f65] px-4 text-[13px] font-medium text-white hover:opacity-90"
+          >
+            Execute with Amara
+          </button>
+        </form>
+
+        {promptResult && (
+          <div
+            role="status"
+            className="mt-3 rounded-[10px] border border-[var(--amara-auto-border)] bg-[var(--amara-auto-bg)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--amara-auto-text)]"
+          >
+            ✓ {promptResult}
           </div>
-          <div className="flex flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]">
-            <p className="text-[13px] font-medium text-[#536477]">Leads Reached</p>
-            <p className="text-[36px] font-medium leading-none text-[#062f65]">0</p>
-            <p className="text-[12px] text-[#536477]">Unique leads the AI called</p>
+        )}
+      </section>
+
+      {/* 4 Live KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5">
+          <p className="text-[12px] font-medium text-[#536477]">Autonomous Actions</p>
+          <p className="mt-2 text-[30px] font-medium text-[#062f65]">{autoActionsCount}</p>
+          <p className="mt-1 text-[12px] text-[var(--amara-auto-text)]">
+            {autoPct}% handled without intervention
+          </p>
+        </div>
+
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5">
+          <p className="text-[12px] font-medium text-[#536477]">Pending Approvals</p>
+          <p className="mt-2 text-[30px] font-medium text-[#062f65]">{pendingApprovalsCount}</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('dashboard-approvals')}
+            className="mt-1 cursor-pointer text-[12px] font-medium text-[#062f65] underline underline-offset-2"
+          >
+            {approvalActionsCount} resolved · Review queue →
+          </button>
+        </div>
+
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5">
+          <p className="text-[12px] font-medium text-[#536477]">Contacts Qualified / Booked</p>
+          <p className="mt-2 text-[30px] font-medium text-[#062f65]">
+            {qualifiedCount + bookedCount}
+            <span className="text-[16px] font-normal text-[#536477]"> / {scopedContacts.length}</span>
+          </p>
+          <p className="mt-1 text-[12px] text-[#536477]">
+            {bookedCount} booked · {pendingContactCount} pending
+          </p>
+        </div>
+
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5">
+          <p className="text-[12px] font-medium text-[#536477]">Active Agents &amp; Sequences</p>
+          <p className="mt-2 text-[30px] font-medium text-[#062f65]">
+            {activeAgents}
+            <span className="text-[16px] font-normal text-[#536477]"> · {campaigns.length} seq</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('dashboard-sequences')}
+            className="mt-1 cursor-pointer text-[12px] font-medium text-[#062f65] underline underline-offset-2"
+          >
+            Inspect sequences →
+          </button>
+        </div>
+      </div>
+
+      {/* Autonomy Split + Pipeline Outcomes */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5 lg:col-span-6">
+          <h2 className="text-[16px] font-medium text-[#062f65]">
+            Autonomy vs. Human Intervention
+          </h2>
+          <p className="mt-1 text-[12.5px] text-[#536477]">
+            Distribution of workspace operations across autonomous execution, approvals, and manual takeovers.
+          </p>
+
+          <div className="mt-5 flex h-[16px] w-full overflow-hidden rounded-full bg-[#f0f4f9]">
+            <div
+              className="h-full bg-emerald-500 transition-all"
+              style={{ width: `${autoPct}%` }}
+              title={`Autonomous: ${autoPct}%`}
+            />
+            <div
+              className="h-full bg-amber-400 transition-all"
+              style={{ width: `${approvedPct}%` }}
+              title={`Human Approved: ${approvedPct}%`}
+            />
+            <div
+              className="h-full bg-[#062f65] transition-all"
+              style={{ width: `${manualPct}%` }}
+              title={`Manual Override: ${manualPct}%`}
+            />
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-3 text-[12.5px]">
+            <div className="rounded-[10px] border border-[var(--amara-auto-border)] bg-[var(--amara-auto-bg)] p-3">
+              <p className="font-semibold text-[var(--amara-auto-text)]">Autonomous</p>
+              <p className="mt-1 text-[18px] font-medium text-[#062f65]">{autoPct}%</p>
+              <p className="text-[11px] text-[#536477]">{autoActionsCount} actions</p>
+            </div>
+            <div className="rounded-[10px] border border-[var(--amara-approval-border)] bg-[var(--amara-approval-bg)] p-3">
+              <p className="font-semibold text-[var(--amara-approval-text)]">Approved</p>
+              <p className="mt-1 text-[18px] font-medium text-[#062f65]">{approvedPct}%</p>
+              <p className="text-[11px] text-[#536477]">{approvalActionsCount} signed off</p>
+            </div>
+            <div className="rounded-[10px] border border-[var(--amara-manual-border)] bg-[var(--amara-manual-bg)] p-3">
+              <p className="font-semibold text-[var(--amara-manual-text)]">Manual</p>
+              <p className="mt-1 text-[18px] font-medium text-[#062f65]">{manualPct}%</p>
+              <p className="text-[11px] text-[#536477]">{manualTakeoverCount} overrides</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Outcome Breakdown */}
+        <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5 lg:col-span-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-[16px] font-medium text-[#062f65]">Lead Outcomes &amp; Channels</h2>
+              <p className="mt-1 text-[12.5px] text-[#536477]">
+                Synced directly from Contacts and Call Sequences
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard-contacts')}
+              className="cursor-pointer text-[12px] font-medium text-[#062f65] underline underline-offset-2"
+            >
+              View contacts
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3">
+            {[
+              { label: 'Booked Discovery Calls', count: bookedCount, total: scopedContacts.length, bar: 'bg-emerald-500' },
+              { label: 'Qualified Leads', count: qualifiedCount, total: scopedContacts.length, bar: 'bg-[#062f65]' },
+              { label: 'Pending Qualification', count: pendingContactCount, total: scopedContacts.length, bar: 'bg-amber-400' },
+            ].map((row) => {
+              const pct = row.total > 0 ? Math.round((row.count / row.total) * 100) : 0;
+              return (
+                <div key={row.label}>
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="font-medium text-[#062f65]">{row.label}</span>
+                    <span className="text-[#536477]">
+                      {row.count} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-[8px] w-full overflow-hidden rounded-full bg-[#f0f4f9]">
+                    <div className={`h-full rounded-full ${row.bar}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Bottom 4 KPIs */}
-      <div className="mt-[16px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { title: 'Pickups', value: '0', sub: 'None of 0 calls', icon: '📞' },
-          { title: 'Callbacks', value: '0', sub: 'None of 0 leads', icon: '↻' },
-          { title: 'Opt out', value: '0', sub: 'None of 0 leads', icon: '⊘' },
-          { title: 'Inbound Calls', value: '0', sub: 'None of 0 calls', icon: '↙' },
-        ].map((kpi) => (
-          <div
-            key={kpi.title}
-            className="flex h-[138px] flex-col justify-between rounded-[12px] border border-[#dde5ef] bg-white p-[20px]"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-medium text-[#536477]">{kpi.title}</p>
-              <span className="text-[14px] text-[#536477]">{kpi.icon}</span>
+      {/* Audit Log */}
+      <div className="rounded-[14px] border border-[#dde5ef] bg-white p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[16px] font-medium text-[#062f65]">Recent Agent Audit Log</h2>
+          <span className="text-[12px] text-[#536477]">{feed.length} recorded events</span>
+        </div>
+        <div className="mt-4 divide-y divide-[#dde5ef]">
+          {feed.slice(0, 6).map((item) => (
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <p className="text-[13.5px] font-medium text-[#062f65]">{item.title}</p>
+                <p className="text-[12px] text-[#536477]">{item.detail}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="rounded-full bg-[#f0f4f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#062f65]">
+                  {item.mode}
+                </span>
+                <span className="text-[11.5px] text-[#536477]">{item.timestamp}</span>
+              </div>
             </div>
-            <p className="text-[34px] font-medium leading-none text-[#062f65]">{kpi.value}</p>
-            <p className="text-[12px] text-[#536477]">{kpi.sub}</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       <AmaraLiveWidget />

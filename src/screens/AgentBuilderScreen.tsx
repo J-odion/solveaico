@@ -3,39 +3,24 @@ import imgAgentsIcon from '../assets/icon-agents.svg';
 import imgCallsIcon from '../assets/icon-calls.svg';
 import { ActionButton } from '../components/ActionButton';
 import { ThemedSelect } from '../components/ThemedSelect';
-
-type AgentRow = {
-  id: string;
-  name: string;
-  badge?: string;
-  type: 'Outbound' | 'Inbound';
-  enabled: boolean;
-  subAccount: string;
-  created: string;
-};
+import { useWorkspace } from '../context/WorkspaceContext';
 
 export function AgentBuilderScreen({ businessName }: { businessName: string }) {
-  const [agents, setAgents] = useState<AgentRow[]>([
-    {
-      id: 'agent-tars',
-      name: 'Tars',
-      badge: 'Beta model',
-      type: 'Outbound',
-      enabled: false,
-      subAccount: businessName,
-      created: 'Nov 27, 2026',
-    },
-  ]);
+  const { agents, addAgent, toggleAgentEnabled, workspaces } = useWorkspace();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [workspaceFilter, setWorkspaceFilter] = useState('All workspaces');
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [newType, setNewType] = useState<'Outbound' | 'Inbound'>('Inbound');
 
+  const workspaceOptions = ['All workspaces', ...Array.from(new Set([businessName, ...workspaces.map((w) => w.name)]))];
+
   const filtered = agents.filter((a) => {
     const matchesSearch = a.name.toLowerCase().includes(search.toLowerCase());
     const matchesType = typeFilter === 'All' || a.type === typeFilter;
-    return matchesSearch && matchesType;
+    const matchesWorkspace = workspaceFilter === 'All workspaces' || a.workspace === workspaceFilter;
+    return matchesSearch && matchesType && matchesWorkspace;
   });
 
   return (
@@ -61,17 +46,7 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!newName.trim()) return;
-            setAgents((prev) => [
-              ...prev,
-              {
-                id: `agent-${Date.now()}`,
-                name: newName.trim(),
-                type: newType,
-                enabled: true,
-                subAccount: businessName,
-                created: 'Dec 1, 2026',
-              },
-            ]);
+            addAgent(newName.trim(), newType, businessName);
             setNewName('');
             setShowCreate(false);
           }}
@@ -115,10 +90,10 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
             onChange={(val) => setTypeFilter(val === 'Type' ? 'All' : val)}
           />
           <ThemedSelect
-            ariaLabel="Sub-account"
-            value="Sub-account"
-            options={['Sub-account', businessName]}
-            onChange={() => {}}
+            ariaLabel="Workspace"
+            value={workspaceFilter}
+            options={workspaceOptions}
+            onChange={setWorkspaceFilter}
           />
         </div>
         <span className="text-[13px] text-[#536477]">
@@ -134,7 +109,7 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
               <th className="px-6 py-3.5">Name</th>
               <th className="px-6 py-3.5">Type</th>
               <th className="px-6 py-3.5">Status</th>
-              <th className="px-6 py-3.5">Sub-account</th>
+              <th className="px-6 py-3.5">Workspace</th>
               <th className="px-6 py-3.5">Created</th>
               <th className="px-6 py-3.5">Actions</th>
             </tr>
@@ -162,11 +137,7 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
                 <td className="px-6 py-5">
                   <button
                     type="button"
-                    onClick={() =>
-                      setAgents((prev) =>
-                        prev.map((a) => (a.id === agent.id ? { ...a, enabled: !a.enabled } : a))
-                      )
-                    }
+                    onClick={() => toggleAgentEnabled(agent.id)}
                     className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium ${
                       agent.enabled
                         ? 'bg-[#e8f4ed] text-[#26734c]'
@@ -176,27 +147,16 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
                     {agent.enabled ? '● Active' : 'Ⅱ  Disabled'}
                   </button>
                 </td>
-                <td className="px-6 py-5 text-[#062f65]">{agent.subAccount}</td>
+                <td className="px-6 py-5 text-[#062f65]">{agent.workspace}</td>
                 <td className="px-6 py-5 text-[#536477]">{agent.created}</td>
                 <td className="px-6 py-5">
                   <div className="flex items-center gap-3 text-[13px] font-medium text-[#062f65]">
                     <button
                       type="button"
-                      onClick={() =>
-                        setAgents((prev) =>
-                          prev.map((a) => (a.id === agent.id ? { ...a, enabled: !a.enabled } : a))
-                        )
-                      }
+                      onClick={() => toggleAgentEnabled(agent.id)}
                       className="cursor-pointer hover:underline"
                     >
                       {agent.enabled ? 'Pause' : 'Launch'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAgents((prev) => prev.filter((a) => a.id !== agent.id))}
-                      className="cursor-pointer text-[#536477] hover:text-[#062f65]"
-                    >
-                      Remove
                     </button>
                   </div>
                 </td>

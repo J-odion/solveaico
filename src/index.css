@@ -1,5 +1,54 @@
 @import "tailwindcss";
 
+:root {
+  --amara-bg: #f7f9fc;
+  --amara-surface: #ffffff;
+  --amara-surface-muted: #f0f4f9;
+  --amara-border: #dde5ef;
+  --amara-text: #062f65;
+  --amara-text-muted: #536477;
+  --amara-accent: #062f65;
+  --amara-accent-soft: #e8f0fb;
+  --amara-auto-bg: #ecfdf5;
+  --amara-auto-border: #a7f3d0;
+  --amara-auto-text: #065f46;
+  --amara-approval-bg: #fffbeb;
+  --amara-approval-border: #fde68a;
+  --amara-approval-text: #92400e;
+  --amara-manual-bg: #f1f5f9;
+  --amara-manual-border: #cbd5e1;
+  --amara-manual-text: #334155;
+}
+
+.theme-dark {
+  --amara-bg: #0b172a;
+  --amara-surface: #0f1f38;
+  --amara-surface-muted: #162b4a;
+  --amara-border: #21375a;
+  --amara-text: #e8eef7;
+  --amara-text-muted: #9cb0cc;
+  --amara-accent: #60a5fa;
+  --amara-accent-soft: #172f54;
+  --amara-auto-bg: #063529;
+  --amara-auto-border: #0f6249;
+  --amara-auto-text: #6ee7b7;
+  --amara-approval-bg: #33270d;
+  --amara-approval-border: #6e5214;
+  --amara-approval-text: #fcd34d;
+  --amara-manual-bg: #182942;
+  --amara-manual-border: #2e4568;
+  --amara-manual-text: #cbd5e1;
+}
+
+@keyframes amaraPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.18); }
+}
+
+.amara-pulse {
+  animation: amaraPulse 2.2s ease-in-out infinite;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

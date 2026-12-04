@@ -14,6 +14,7 @@ import imgCalendarIcon from '../assets/icon-calendar.svg';
 import imgSettingsIcon from '../assets/icon-settings.svg';
 import { CommandPaletteModal } from '../components/CommandPaletteModal';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
+import { WorkspaceProvider, useWorkspace } from '../context/WorkspaceContext';
 import { HomeConversationScreen } from './HomeConversationScreen';
 import { ApprovalsScreen } from './ApprovalsScreen';
 import { BillingScreen } from './BillingScreen';
@@ -77,27 +78,54 @@ function WorkspaceShell({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems: { id: WorkspaceTab; iconSrc: string; label: string; badge?: number }[] = [
-    { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Home' },
-    { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Dashboard' },
+  const { autonomyTier, autonomyLevel, pendingApprovalsCount: livePending } = useWorkspace();
+  const badgeCount = livePending || pendingApprovalsCount;
+
+  const navGroups: {
+    group: string;
+    items: { id: WorkspaceTab; iconSrc: string; label: string; badge?: number }[];
+  }[] = [
     {
-      id: 'dashboard-approvals',
-      iconSrc: imgApprovalIcon,
-      label: 'Actions',
-      badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+      group: 'Command',
+      items: [
+        { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Amara Hub' },
+        {
+          id: 'dashboard-approvals',
+          iconSrc: imgApprovalIcon,
+          label: 'Approvals',
+          badge: badgeCount > 0 ? badgeCount : undefined,
+        },
+        { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Insights' },
+      ],
     },
-    { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
-    { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Call history' },
-    { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp chats' },
-    { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Call sequences' },
-    { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
-    { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
-    { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Sub-accounts' },
-    { id: 'dashboard-agents', iconSrc: imgAgentsIcon, label: 'Agent builder' },
-    { id: 'dashboard-calendars', iconSrc: imgCalendarIcon, label: 'Calendars' },
-    { id: 'dashboard-numbers', iconSrc: imgCallsIcon, label: 'Phone numbers' },
-    { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
+    {
+      group: 'Conversations',
+      items: [
+        { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Calls' },
+        { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp' },
+        { id: 'dashboard-calendars', iconSrc: imgCalendarIcon, label: 'Calendars' },
+      ],
+    },
+    {
+      group: 'Operations',
+      items: [
+        { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
+        { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Sequences' },
+        { id: 'dashboard-agents', iconSrc: imgAgentsIcon, label: 'Agents' },
+        { id: 'dashboard-numbers', iconSrc: imgCallsIcon, label: 'Numbers' },
+      ],
+    },
+    {
+      group: 'Workspace',
+      items: [
+        { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Workspaces' },
+        { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
+        { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
+        { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
+      ],
+    },
   ];
+  const navItems = navGroups.flatMap((g) => g.items);
 
   const noContentPadding = activeTab === 'dashboard-settings' || activeTab === 'dashboard-guide';
 
@@ -227,7 +255,7 @@ function WorkspaceShell({
                       onNavigate(item.id);
                     }}
                     className={`flex h-[44px] cursor-pointer items-center justify-between rounded-[8px] px-3 text-left text-[14px] ${
-                      isActive ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                      isActive ? 'bg-[#e8f0fb] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -274,59 +302,71 @@ function WorkspaceShell({
               </button>
             </div>
 
-            <nav className="flex flex-row gap-0.5 overflow-x-auto lg:flex-col lg:overflow-visible">
-              {navItems.map((item) => {
-                const isActive = item.id === activeTab;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
-                    className={`group relative flex h-[32px] shrink-0 cursor-pointer items-center rounded-[7px] text-left text-[12.5px] transition-colors ${
-                      isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-2.5'
-                    } ${
-                      isActive
-                        ? 'bg-[#fff8e5] font-medium text-[#062f65]'
-                        : 'bg-transparent font-normal text-[#062f65] hover:bg-white/70'
-                    }`}
-                  >
-                    {isActive && (
-                      <span className="absolute left-0 top-[7px] hidden h-[18px] w-[3px] rounded-r bg-[#f9b300] lg:block" />
-                    )}
-                    <span className="flex items-center gap-2.5">
-                      <img alt="" className="size-[15px] shrink-0" src={item.iconSrc} />
-                      {!isCompact && <span className="whitespace-nowrap">{item.label}</span>}
-                    </span>
-                    {!isCompact && item.badge !== undefined && (
-                      <span className="rounded-full bg-[#062f65]/10 px-1.5 py-0.2 text-[10px] font-bold text-[#062f65]">
-                        {item.badge}
-                      </span>
-                    )}
-
-                    {/* Hover tooltip in compact mode */}
-                    {isCompact && (
-                      <span
-                        role="tooltip"
-                        className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 lg:block"
+            <nav className="flex flex-col gap-3 overflow-x-auto lg:overflow-visible">
+              {navGroups.map((grp) => (
+                <div key={grp.group} className="flex flex-col gap-0.5">
+                  {!isCompact && (
+                    <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#536477]/80">
+                      {grp.group}
+                    </p>
+                  )}
+                  {grp.items.map((item) => {
+                    const isActive = item.id === activeTab;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onNavigate(item.id)}
+                        className={`group relative flex h-[32px] shrink-0 cursor-pointer items-center rounded-[7px] text-left text-[12.5px] transition-colors ${
+                          isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-2.5'
+                        } ${
+                          isActive
+                            ? 'bg-[#e8f0fb] font-semibold text-[#062f65]'
+                            : 'bg-transparent font-normal text-[#062f65] hover:bg-white/70'
+                        }`}
                       >
-                        {item.label}
-                        {item.badge !== undefined ? ` (${item.badge})` : ''}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                        {isActive && (
+                          <span className="absolute left-0 top-[7px] hidden h-[18px] w-[3px] rounded-r bg-[#062f65] lg:block" />
+                        )}
+                        <span className="flex items-center gap-2.5">
+                          <img alt="" className="size-[15px] shrink-0" src={item.iconSrc} />
+                          {!isCompact && <span className="whitespace-nowrap">{item.label}</span>}
+                        </span>
+                        {!isCompact && item.badge !== undefined && (
+                          <span className="rounded-full bg-[#062f65] px-1.5 py-0.2 text-[10px] font-bold text-white">
+                            {item.badge}
+                          </span>
+                        )}
+
+                        {isCompact && (
+                          <span
+                            role="tooltip"
+                            className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 lg:block"
+                          >
+                            {item.label}
+                            {item.badge !== undefined ? ` (${item.badge})` : ''}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
 
             {!isCompact && (
-              <div className="mt-8 hidden rounded-[12px] bg-white p-4 lg:block">
-                <p className="text-[11px] font-bold leading-[1.4] text-[#062f65]">
-                  ONE ASSISTANT.
-                  <br />
-                  YOUR FINAL SAY.
-                </p>
-                <p className="mt-2.5 text-[12px] leading-[1.4] text-[#536477]">
-                  Routine work runs itself. Important decisions come to you.
+              <div className="mt-5 hidden rounded-[12px] border border-[#dde5ef] bg-white p-3.5 lg:block">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#062f65]">
+                    <span className="amara-pulse inline-block size-[7px] rounded-full bg-emerald-500" />
+                    AMARA ACTIVE
+                  </span>
+                  <span className="rounded-full bg-[#ecfdf5] px-2 py-0.5 text-[10px] font-semibold text-[#065f46]">
+                    {autonomyTier} · {autonomyLevel}%
+                  </span>
+                </div>
+                <p className="mt-2 text-[11.5px] leading-[1.4] text-[#536477]">
+                  Amara configures routine workflows automatically and pauses for your approval on exceptions.
                 </p>
               </div>
             )}
@@ -396,7 +436,15 @@ type WorkspaceDashboardProps = {
   onNavigate: (screen: RouteScreen) => void;
 };
 
-export function WorkspaceDashboard({
+export function WorkspaceDashboard(props: WorkspaceDashboardProps) {
+  return (
+    <WorkspaceProvider businessName={props.profile.name}>
+      <WorkspaceDashboardInner {...props} />
+    </WorkspaceProvider>
+  );
+}
+
+function WorkspaceDashboardInner({
   screen,
   profile,
   connections,
@@ -456,7 +504,7 @@ export function WorkspaceDashboard({
   const renderScreen = () => {
     if (screen === 'dashboard-home') {
       return (
-        <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Home" rightAction={helpButton} {...shellProps}>
+        <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Amara Hub" rightAction={helpButton} {...shellProps}>
           <HomeConversationScreen
             businessName={profile.name}
             onNavigate={onNavigate}
@@ -545,7 +593,7 @@ export function WorkspaceDashboard({
 
     if (screen === 'dashboard-subaccounts') {
       return (
-        <WorkspaceShell activeTab="dashboard-subaccounts" breadcrumbLabel="Sub-accounts" rightAction={helpButton} {...shellProps}>
+        <WorkspaceShell activeTab="dashboard-subaccounts" breadcrumbLabel="Workspaces" rightAction={helpButton} {...shellProps}>
           <SubAccountsScreen businessName={profile.name} />
         </WorkspaceShell>
       );
@@ -577,7 +625,7 @@ export function WorkspaceDashboard({
 
     if (screen === 'dashboard-approvals') {
       return (
-        <WorkspaceShell activeTab="dashboard-approvals" breadcrumbLabel="Actions" rightAction={helpButton} {...shellProps}>
+        <WorkspaceShell activeTab="dashboard-approvals" breadcrumbLabel="Approvals" rightAction={helpButton} {...shellProps}>
           <ApprovalsScreen
             businessName={profile.name}
             approvalStatus={approvalStatus}
@@ -599,7 +647,7 @@ export function WorkspaceDashboard({
     }
 
     return (
-      <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Home" rightAction={helpButton} {...shellProps}>
+      <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Amara Hub" rightAction={helpButton} {...shellProps}>
         <HomeConversationScreen
           businessName={profile.name}
           onNavigate={onNavigate}
