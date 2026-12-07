@@ -13,6 +13,7 @@ import imgAgentsIcon from '../assets/icon-agents.svg';
 import imgCalendarIcon from '../assets/icon-calendar.svg';
 import imgSettingsIcon from '../assets/icon-settings.svg';
 import { CommandPaletteModal } from '../components/CommandPaletteModal';
+import { AiWaveform } from '../components/AiVisualPrimitives';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import { HomeConversationScreen } from './HomeConversationScreen';
 import { ApprovalsScreen } from './ApprovalsScreen';
@@ -77,27 +78,51 @@ function WorkspaceShell({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems: { id: WorkspaceTab; iconSrc: string; label: string; badge?: number }[] = [
-    { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Home' },
-    { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Dashboard' },
+  const navGroups: {
+    group: string;
+    items: { id: WorkspaceTab; iconSrc: string; label: string; badge?: number }[];
+  }[] = [
     {
-      id: 'dashboard-approvals',
-      iconSrc: imgApprovalIcon,
-      label: 'Actions',
-      badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+      group: 'Command',
+      items: [
+        { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Amara Hub' },
+        {
+          id: 'dashboard-approvals',
+          iconSrc: imgApprovalIcon,
+          label: 'Approvals',
+          badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+        },
+        { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Insights' },
+      ],
     },
-    { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
-    { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Call history' },
-    { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp chats' },
-    { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Call sequences' },
-    { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
-    { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
-    { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Sub-accounts' },
-    { id: 'dashboard-agents', iconSrc: imgAgentsIcon, label: 'Agent builder' },
-    { id: 'dashboard-calendars', iconSrc: imgCalendarIcon, label: 'Calendars' },
-    { id: 'dashboard-numbers', iconSrc: imgCallsIcon, label: 'Phone numbers' },
-    { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
+    {
+      group: 'Channels',
+      items: [
+        { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Calls' },
+        { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp' },
+        { id: 'dashboard-calendars', iconSrc: imgCalendarIcon, label: 'Calendars' },
+      ],
+    },
+    {
+      group: 'Studio',
+      items: [
+        { id: 'dashboard-agents', iconSrc: imgAgentsIcon, label: 'Agents & Training' },
+        { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Sequences' },
+        { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
+        { id: 'dashboard-numbers', iconSrc: imgCallsIcon, label: 'Numbers' },
+      ],
+    },
+    {
+      group: 'System',
+      items: [
+        { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Workspaces' },
+        { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
+        { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
+        { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
+      ],
+    },
   ];
+  const navItems = navGroups.flatMap((g) => g.items);
 
   const noContentPadding = activeTab === 'dashboard-settings' || activeTab === 'dashboard-guide';
 
@@ -227,7 +252,7 @@ function WorkspaceShell({
                       onNavigate(item.id);
                     }}
                     className={`flex h-[44px] cursor-pointer items-center justify-between rounded-[8px] px-3 text-left text-[14px] ${
-                      isActive ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                      isActive ? 'bg-[#eff6ff] font-semibold text-[#041e42]' : 'text-[#041e42] hover:bg-[#f4f7fb]'
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -274,59 +299,72 @@ function WorkspaceShell({
               </button>
             </div>
 
-            <nav className="flex flex-row gap-0.5 overflow-x-auto lg:flex-col lg:overflow-visible">
-              {navItems.map((item) => {
-                const isActive = item.id === activeTab;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
-                    className={`group relative flex h-[32px] shrink-0 cursor-pointer items-center rounded-[7px] text-left text-[12.5px] transition-colors ${
-                      isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-2.5'
-                    } ${
-                      isActive
-                        ? 'bg-[#fff8e5] font-medium text-[#062f65]'
-                        : 'bg-transparent font-normal text-[#062f65] hover:bg-white/70'
-                    }`}
-                  >
-                    {isActive && (
-                      <span className="absolute left-0 top-[7px] hidden h-[18px] w-[3px] rounded-r bg-[#f9b300] lg:block" />
-                    )}
-                    <span className="flex items-center gap-2.5">
-                      <img alt="" className="size-[15px] shrink-0" src={item.iconSrc} />
-                      {!isCompact && <span className="whitespace-nowrap">{item.label}</span>}
-                    </span>
-                    {!isCompact && item.badge !== undefined && (
-                      <span className="rounded-full bg-[#062f65]/10 px-1.5 py-0.2 text-[10px] font-bold text-[#062f65]">
-                        {item.badge}
-                      </span>
-                    )}
-
-                    {/* Hover tooltip in compact mode */}
-                    {isCompact && (
-                      <span
-                        role="tooltip"
-                        className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 lg:block"
+            <nav className="flex flex-col gap-3 overflow-x-auto lg:overflow-visible">
+              {navGroups.map((grp) => (
+                <div key={grp.group} className="flex flex-col gap-0.5">
+                  {!isCompact && (
+                    <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#4b5e76]/80">
+                      {grp.group}
+                    </p>
+                  )}
+                  {grp.items.map((item) => {
+                    const isActive = item.id === activeTab;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onNavigate(item.id)}
+                        className={`group relative flex h-[32px] shrink-0 cursor-pointer items-center rounded-[8px] text-left text-[12.5px] transition-colors ${
+                          isCompact ? 'justify-center px-0 lg:w-full' : 'justify-between px-2.5'
+                        } ${
+                          isActive
+                            ? 'bg-[#eff6ff] font-semibold text-[#041e42]'
+                            : 'bg-transparent font-normal text-[#041e42] hover:bg-white/80'
+                        }`}
                       >
-                        {item.label}
-                        {item.badge !== undefined ? ` (${item.badge})` : ''}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                        {isActive && (
+                          <span className="absolute left-0 top-[7px] hidden h-[18px] w-[3px] rounded-r bg-[#2563eb] lg:block" />
+                        )}
+                        <span className="flex items-center gap-2.5">
+                          <img alt="" className="size-[15px] shrink-0" src={item.iconSrc} />
+                          {!isCompact && <span className="whitespace-nowrap">{item.label}</span>}
+                        </span>
+                        {!isCompact && item.badge !== undefined && (
+                          <span className="rounded-full bg-[#2563eb] px-1.5 py-0.2 text-[10px] font-bold text-white">
+                            {item.badge}
+                          </span>
+                        )}
+
+                        {isCompact && (
+                          <span
+                            role="tooltip"
+                            className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#041e42] px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 lg:block"
+                          >
+                            {item.label}
+                            {item.badge !== undefined ? ` (${item.badge})` : ''}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
 
             {!isCompact && (
-              <div className="mt-8 hidden rounded-[12px] bg-white p-4 lg:block">
-                <p className="text-[11px] font-bold leading-[1.4] text-[#062f65]">
-                  ONE ASSISTANT.
-                  <br />
-                  YOUR FINAL SAY.
+              <div className="mt-5 hidden rounded-[12px] border border-[#2563eb]/20 bg-gradient-to-br from-[#041e42] to-[#0f346b] p-3.5 text-white shadow-sm lg:block">
+                <div className="flex items-center justify-between">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
+                    <span className="inline-block size-[6px] animate-pulse rounded-full bg-emerald-400" />
+                    AMARA CORE
+                  </p>
+                  <AiWaveform active bars={10} colorClass="bg-[#60a5fa]" heightClass="h-3.5" />
+                </div>
+                <p className="mt-2 font-mono text-[10.5px] text-white/80">
+                  v2.4 · 310ms · 97.8% conf
                 </p>
-                <p className="mt-2.5 text-[12px] leading-[1.4] text-[#536477]">
-                  Routine work runs itself. Important decisions come to you.
+                <p className="mt-1 text-[11px] leading-[1.35] text-white/70">
+                  Routine work runs autonomously. Exceptions route to Approvals.
                 </p>
               </div>
             )}
@@ -376,7 +414,7 @@ function WorkspaceShell({
         </aside>
 
         {/* Main Content */}
-        <main className={noContentPadding ? 'min-w-0 flex-1' : 'min-w-0 flex-1 px-6 py-7 lg:px-8'}>
+        <main className={noContentPadding ? 'ai-grid-bg min-w-0 flex-1' : 'ai-grid-bg min-w-0 flex-1 px-6 py-7 lg:px-8'}>
           {children}
         </main>
       </div>

@@ -149,7 +149,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
               <img alt="" className="mt-0.5 size-[20px]" src={imgCheckIcon} />
               <div>
                 <p className="text-[15px] font-medium text-[#062f65]">Test card saved (•••• 4242)</p>
-                <p className="text-[12px] text-[#536477]">Prototype payment method</p>
+                <p className="text-[12px] text-[#536477]">Default workspace billing method</p>
               </div>
             </div>
           )}

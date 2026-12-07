@@ -5,12 +5,14 @@ import imgConversation from './assets/icon-conversation.svg';
 import imgWorkflow from './assets/icon-workflow.svg';
 import imgApproval from './assets/icon-approval.svg';
 import { ActionButton } from './components/ActionButton';
+import { AiTelemetryStrip } from './components/AiVisualPrimitives';
 import { HeroScene } from './components/HeroScene';
 import { ReviewExampleCard } from './components/ReviewExampleCard';
 import { SubtleConnectionBackdrop } from './components/SubtleConnectionBackdrop';
 import { FindMyFitFlow } from './screens/FindMyFitFlow';
 import { OnboardingFlow } from './screens/OnboardingFlow';
 import { AmaraActivationScreen } from './screens/AmaraActivationScreen';
+import { WelcomeSolveScreen } from './screens/WelcomeSolveScreen';
 import { CareersScreen } from './screens/CareersScreen';
 import { LegalScreen } from './screens/LegalScreen';
 import { WorkspaceDashboard } from './screens/WorkspaceDashboard';
@@ -113,6 +115,7 @@ const VALID_SCREENS = new Set<RouteScreen>([
   'onboarding-verify',
   'onboarding-redirect',
   'onboarding-activating',
+  'welcome-solve',
   'dashboard-home',
   'dashboard-analytics',
   'dashboard-approvals',
@@ -430,7 +433,17 @@ export default function App() {
       <AmaraActivationScreen
         businessName={profile.name}
         isDark={isDark}
-        onComplete={() => navigate('dashboard-home')}
+        onComplete={() => navigate('welcome-solve')}
+      />
+    );
+  }
+
+  if (screen === 'welcome-solve') {
+    return (
+      <WelcomeSolveScreen
+        profile={profile}
+        isDark={isDark}
+        onNavigate={navigate}
       />
     );
   }
@@ -607,7 +620,11 @@ export default function App() {
 
       <main id="top">
         {/* Hero — Meet Amara */}
-        <section id="meet-amara" className="relative w-full overflow-hidden bg-white" data-node-id="1:175">
+        <section
+          id="meet-amara"
+          className="ai-aurora relative w-full overflow-hidden bg-gradient-to-b from-white via-[#f7faff] to-white"
+          data-node-id="1:175"
+        >
           {/* Animated connection network illustrating everything connects in Amara */}
           <svg
             aria-hidden="true"
@@ -670,26 +687,30 @@ export default function App() {
                 initial={{ opacity: 0, x: -14 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#dde5ef] bg-[#f8fafc] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#062f65]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#1d4ed8]"
                 data-node-id="1:177"
               >
-                <span className="size-2 animate-pulse rounded-full bg-[#16a34a]" />
+                <span className="size-2 animate-pulse rounded-full bg-[#2563eb]" />
                 SOLVE AI PRESENTS AMARA
               </motion.p>
               <motion.h1
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.16 }}
-                className="font-medium leading-[1.04] tracking-[-2px] text-[#062f65] lg:tracking-[-3px]"
+                className="font-display font-bold leading-[1.03] tracking-[-2px] text-[#041e42] lg:tracking-[-3px]"
                 data-node-id="1:178"
               >
                 <span className="block text-[52px] sm:text-[72px] lg:text-[100px]">Meet Amara.</span>
-                <span className="block text-[40px] sm:text-[56px] lg:text-[77px]">Your personalised</span>
-                <span className="block text-[40px] sm:text-[56px] lg:text-[77px]">assistant.</span>
+                <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
+                  Your personalised
+                </span>
+                <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
+                  assistant.
+                </span>
               </motion.h1>
-              <div className="max-w-[560px] text-[19px] font-normal leading-[1.45] text-[#536477] sm:text-[22px]" data-node-id="1:179">
-                <p>Amara does the heavy lifting.</p>
-                <p>You simply approve or redirect.</p>
+              <div className="max-w-[560px] text-[19px] font-normal leading-[1.5] text-[#4b5e76] sm:text-[22px]" data-node-id="1:179">
+                <p>Amara configures, qualifies, and coordinates across calls, WhatsApp, and calendars.</p>
+                <p className="mt-1 font-medium text-[#041e42]">You simply approve or redirect.</p>
               </div>
               <div className="flex flex-wrap items-start gap-[12px]" data-node-id="1:180">
                 <ActionButton
@@ -710,6 +731,7 @@ export default function App() {
               <p className="text-[14px] font-normal leading-[1.45] text-[#536477]" data-node-id="1:183">
                 Find your starting plan in two questions. Then meet Amara.
               </p>
+              <AiTelemetryStrip />
             </motion.div>
 
             <HeroScene />

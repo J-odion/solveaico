@@ -5,6 +5,7 @@ import imgKeyboardIcon from '../assets/icon-keyboard.svg';
 import imgEndIcon from '../assets/icon-end.svg';
 import imgSendIcon from '../assets/icon-send.svg';
 import { OrbitGraphic } from '../components/OrbitGraphic';
+import { AiNeuralPipeline, AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
 import type { RouteScreen } from '../types/app';
 import type { SettingsSectionId } from './SettingsScreen';
 
@@ -70,17 +71,81 @@ export function HomeConversationScreen({
     setRepStepsDone((prev) => (prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]));
   };
 
+  const toggleSampleAudio = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setPlayingSample((p) => !p);
+      return;
+    }
+    if (playingSample) {
+      window.speechSynthesis.cancel();
+      setPlayingSample(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(
+      `Hi, this is Amara at ${businessName}. I have reviewed your enquiry and can hold a discovery slot for you.`
+    );
+    u.rate = 1;
+    u.pitch = 1.05;
+    u.onend = () => setPlayingSample(false);
+    u.onerror = () => setPlayingSample(false);
+    setPlayingSample(true);
+    window.speechSynthesis.speak(u);
+  };
+
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-12" data-node-id="1:2224">
-      {/* Left Column */}
-      <div className="flex flex-col gap-4 xl:col-span-3">
-        <div className="flex flex-1 flex-col rounded-[12px] border border-[#dde5ef] bg-white p-[18px]">
-          <h2 className="text-[14px] font-medium text-[#062f65]">Hear a real call</h2>
-          <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-[#f0f4f9] p-3">
+    <div className="flex flex-col gap-5" data-node-id="1:2224">
+      {/* Solve AI Amara Command Hero */}
+      <div className="flex flex-col gap-4 rounded-[18px] bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1d4ed8] p-5 text-white shadow-[0_18px_44px_-16px_rgba(4,30,66,0.4)]">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
+              <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
+              AMARA WORKSPACE · {businessName.toUpperCase()}
+            </div>
+            <h1 className="font-display mt-2 text-[22px] font-bold leading-[1.2] sm:text-[26px]">
+              Amara handles setup &amp; conversations. You hold approval.
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setPlayingSample((p) => !p)}
-              className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#062f65] text-[11px] text-white"
+              onClick={() => onNavigate('dashboard-agents')}
+              className="cursor-pointer rounded-[10px] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#041e42] shadow-xs hover:bg-[#eff6ff]"
+            >
+              Agent &amp; Training Studio ↗
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard-approvals')}
+              className="cursor-pointer rounded-[10px] border border-white/20 bg-white/10 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-white/20"
+            >
+              Approvals Queue
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('welcome-solve')}
+              className="cursor-pointer rounded-[10px] border border-white/15 px-3.5 py-2 text-[12px] font-medium text-[#bfdbfe] hover:text-white"
+            >
+              Welcome tour
+            </button>
+          </div>
+        </div>
+
+        <AiNeuralPipeline activeStage={1} />
+        <AiTelemetryStrip dark />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+      {/* Left Column */}
+      <div className="flex flex-col gap-4 xl:col-span-3">
+        <div className="flex flex-1 flex-col rounded-[14px] border border-[#dbe4f0] bg-white p-[18px] shadow-[0_8px_24px_-14px_rgba(4,30,66,0.1)]">
+          <h2 className="text-[14px] font-semibold text-[#041e42]">Hear a real call</h2>
+          <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-[#f4f7fb] p-3">
+            <button
+              type="button"
+              onClick={toggleSampleAudio}
+              className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#041e42] text-[11px] text-white"
             >
               {playingSample ? '❚❚' : '▶'}
             </button>
@@ -89,8 +154,11 @@ export function HomeConversationScreen({
                 <span className="font-medium text-[#062f65]">Beauty clinic</span>
                 <span className="text-[11px] text-[#536477]">2:55</span>
               </div>
-              <div className="mt-2 h-[3px] w-full overflow-hidden rounded bg-[#dde5ef]">
-                <div className={`h-full bg-[#062f65] transition-all ${playingSample ? 'w-2/3' : 'w-1/4'}`} />
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="h-[3px] flex-1 overflow-hidden rounded bg-[#dde5ef]">
+                  <div className={`h-full bg-[#2563eb] transition-all ${playingSample ? 'w-2/3' : 'w-1/4'}`} />
+                </div>
+                {playingSample && <AiWaveform active bars={8} colorClass="bg-[#2563eb]" heightClass="h-3.5" />}
               </div>
             </div>
           </div>
@@ -341,6 +409,13 @@ export function HomeConversationScreen({
               );
             })}
           </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('dashboard-agents')}
+            className="mt-4 flex h-[36px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-gradient-to-r from-[#041e42] to-[#1d4ed8] text-[12px] font-semibold text-white hover:brightness-110"
+          >
+            Open Agent Creation &amp; Training Studio →
+          </button>
         </div>
 
         <div className="rounded-[12px] border border-[#dde5ef] bg-white p-[18px]">
@@ -412,6 +487,7 @@ export function HomeConversationScreen({
           <div className="mt-2 h-[5px] w-full rounded bg-[#2563eb]" />
         </div>
       </div>
+    </div>
     </div>
   );
 }

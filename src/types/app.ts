@@ -17,6 +17,7 @@ export type RouteScreen =
   | 'onboarding-verify'
   | 'onboarding-redirect'
   | 'onboarding-activating'
+  | 'welcome-solve'
   | 'dashboard-home'
   | 'dashboard-analytics'
   | 'dashboard-approvals'

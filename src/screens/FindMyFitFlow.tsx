@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
+import { OrbitGraphic } from '../components/OrbitGraphic';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import type { BusinessSizeId, RouteScreen, ServiceFocusId } from '../types/app';
 
@@ -123,7 +124,7 @@ function FlowHeader({
 
 function FlowContainer({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-white text-[#062f65]">
+    <div className="ai-aurora ai-grid-bg relative min-h-screen w-full overflow-x-clip bg-white text-[#041e42]">
       <SubtleConnectionBackdrop />
       <div className="relative z-10">{children}</div>
     </div>
@@ -173,72 +174,98 @@ export function FindMyFitFlow({
           onBack={() => onNavigate('home')}
           onHome={() => onNavigate('home')}
         />
-        <main className="mx-auto max-w-[1440px] px-6 pb-16 pt-[32px] md:px-12 lg:px-[80px]" data-node-id="1:1007">
-          <div className="grid grid-cols-1 gap-[48px] lg:grid-cols-12 lg:gap-[60px]">
-            <div className="flex flex-col justify-between lg:col-span-6">
+        <main className="mx-auto max-w-[1280px] px-6 pb-16 pt-[28px] md:px-12" data-node-id="1:1007">
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+            {/* Left: Brand & Live Amara Context */}
+            <div className="flex flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1e40af] p-8 text-white shadow-[0_24px_60px_-20px_rgba(4,30,66,0.35)] lg:col-span-6 lg:p-10">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">WELCOME BACK</p>
-                <h1 className="mt-[20px] text-[40px] font-medium leading-[1.15] text-[#062f65] sm:text-[60px]">
-                  <span className="block">Pick up right where</span>
-                  <span className="block">Amara left off.</span>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#93c5fd]">
+                  <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
+                  SOLVE AI WORKSPACE
+                </div>
+                <h1 className="font-display mt-6 text-[36px] font-bold leading-[1.12] tracking-[-0.03em] sm:text-[48px]">
+                  Pick up right where Amara left off.
                 </h1>
-                <p className="mt-[24px] text-[18px] font-normal leading-[1.35] text-[#546b8c] sm:text-[20px]">
-                  Sign in to your existing workspace to review approvals, check calls, and manage your assistant.
+                <p className="mt-4 text-[16px] leading-[1.55] text-white/80">
+                  Step back into your workspace to review pending approvals, monitor live calls and WhatsApp threads, and refine Amara’s training.
                 </p>
 
-                <div className="mt-[36px] flex flex-col gap-[24px] rounded-[16px] bg-[#f0f4f9] p-[28px] text-[20px] font-medium leading-[1.25] text-[#062f65] sm:text-[22px]">
-                  <p className="whitespace-pre-wrap">{'01  Review pending approvals'}</p>
-                  <p className="whitespace-pre-wrap">{'02  Check calls and conversations'}</p>
-                  <p className="whitespace-pre-wrap">{'03  Adjust details whenever you need'}</p>
+                <div className="mt-8 rounded-[16px] border border-white/15 bg-white/8 p-5 backdrop-blur-xs">
+                  <div className="flex items-center gap-3.5">
+                    <div className="size-[44px] shrink-0">
+                      <OrbitGraphic maskSize="36px 36px" maskPosition="-2px -4px" />
+                    </div>
+                    <div>
+                      <p className="text-[13px] font-semibold text-white">Amara Assistant Ready</p>
+                      <p className="text-[12px] text-[#bfdbfe]">
+                        Handling inbound enquiries · Waiting on your approvals
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 text-[13px] text-white/85 sm:grid-cols-3">
+                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
+                      <span className="font-mono text-[10px] text-[#93c5fd]">01</span>
+                      <p className="mt-0.5 font-medium">Review approvals</p>
+                    </div>
+                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
+                      <span className="font-mono text-[10px] text-[#93c5fd]">02</span>
+                      <p className="mt-0.5 font-medium">Check live calls</p>
+                    </div>
+                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
+                      <span className="font-mono text-[10px] text-[#93c5fd]">03</span>
+                      <p className="mt-0.5 font-medium">Train &amp; tune</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <p className="mt-10 text-[14px] font-normal text-[#546b8c]">
-                Prototype uses sample details. Logging in opens your existing workspace.
+              <p className="mt-8 text-[12.5px] text-white/65">
+                Protected by Solve AI workspace permissions &amp; approval guardrails.
               </p>
             </div>
 
+            {/* Right: Elevated Sign-In Card */}
             <form
-              className="flex flex-col justify-between gap-[22px] rounded-[16px] bg-[#f0f4f9] p-[28px] sm:p-[36px] lg:col-span-6"
+              className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#dbe4f0] bg-white/95 p-8 shadow-[0_24px_60px_-20px_rgba(4,30,66,0.12)] lg:col-span-6 lg:p-10"
               onSubmit={(e) => {
                 e.preventDefault();
                 onNavigate('dashboard-home');
               }}
             >
-              <div className="flex flex-col gap-[22px]">
+              <div className="flex flex-col gap-5">
                 <div>
-                  <h2 className="text-[28px] font-medium leading-[1.2] text-[#062f65] sm:text-[32px]">
+                  <h2 className="font-display text-[28px] font-bold leading-[1.2] text-[#041e42] sm:text-[32px]">
                     Sign in to your workspace
                   </h2>
-                  <p className="mt-[10px] text-[16px] font-normal text-[#546b8c]">
-                    Enter your workspace email and password, or continue with Google.
+                  <p className="mt-2 text-[15px] text-[#4b5e76]">
+                    Enter your workspace credentials or continue with Google.
                   </p>
                 </div>
 
-                <label className="flex flex-col gap-[10px]">
-                  <span className="text-[14px] font-medium text-[#062f65]">Work email</span>
+                <label className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-[#041e42]">Work email</span>
                   <input
                     type="email"
                     required
                     value={workEmail}
                     onChange={(e) => setWorkEmail(e.target.value)}
-                    className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                    className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
                   />
                 </label>
 
-                <label className="flex flex-col gap-[10px]">
-                  <span className="text-[14px] font-medium text-[#062f65]">Password</span>
+                <label className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                    className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
                   />
                 </label>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <ActionButton type="submit" label="Sign in" arrow="↗" variant="forest" />
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <ActionButton type="submit" label="Sign in" arrow="↗" variant="navy" />
                   <ActionButton
                     label="Continue with Google"
                     arrow="→"
@@ -248,12 +275,12 @@ export function FindMyFitFlow({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#dde5ef] pt-5 text-[15px]">
-                <span className="text-[#546b8c]">New to Solve AI?</span>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#dbe4f0] pt-5 text-[14px]">
+                <span className="text-[#4b5e76]">New to Solve AI?</span>
                 <button
                   type="button"
                   onClick={() => onNavigate('create-workspace')}
-                  className="cursor-pointer font-medium text-[#062f65] hover:underline"
+                  className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
                 >
                   Create workspace →
                 </button>
@@ -278,8 +305,8 @@ export function FindMyFitFlow({
           <p className="text-[12px] font-bold leading-[1.2] text-[#062f65] whitespace-pre-wrap">
             {'YOUR BUSINESS. YOUR BUDGET.   /   01 / 02'}
           </p>
-          <div className="mt-[20px] h-[4px] w-full overflow-hidden rounded-[16px] bg-[#f0f4f9]">
-            <div className="h-full w-1/2 rounded-[16px] bg-[#f9b300]" />
+          <div className="mt-[20px] h-[5px] w-full overflow-hidden rounded-[16px] bg-[#dbe4f0]">
+            <div className="h-full w-1/2 rounded-[16px] bg-gradient-to-r from-[#041e42] to-[#2563eb]" />
           </div>
           <h1 className="mt-[44px] max-w-[1000px] text-[42px] font-medium leading-[1.2] text-[#062f65] sm:text-[60px]">
             <span className="block">A plan that starts</span>
@@ -301,8 +328,8 @@ export function FindMyFitFlow({
                     onSelectSize(item.id);
                     onNavigate('fit-services');
                   }}
-                  className={`flex min-h-[270px] cursor-pointer flex-col justify-between rounded-[16px] p-[26px] text-left transition-all hover:ring-2 hover:ring-[#062f65]/30 ${
-                    selected ? 'bg-[#f0f4f9] ring-2 ring-[#062f65]' : 'bg-[#f0f4f9]'
+                  className={`ai-glass-card flex min-h-[260px] cursor-pointer flex-col justify-between rounded-[18px] p-[26px] text-left transition-all hover:-translate-y-0.5 hover:border-[#2563eb]/50 ${
+                    selected ? 'ring-2 ring-[#2563eb]' : ''
                   }`}
                 >
                   <div>
@@ -338,8 +365,8 @@ export function FindMyFitFlow({
           <p className="text-[12px] font-bold leading-[1.2] text-[#062f65] whitespace-pre-wrap">
             {'YOUR BUSINESS. YOUR BUDGET.   /   02 / 02'}
           </p>
-          <div className="mt-[20px] h-[4px] w-full overflow-hidden rounded-[16px] bg-[#f0f4f9]">
-            <div className="h-full w-full rounded-[16px] bg-[#f9b300]" />
+          <div className="mt-[20px] h-[5px] w-full overflow-hidden rounded-[16px] bg-[#dbe4f0]">
+            <div className="h-full w-full rounded-[16px] bg-gradient-to-r from-[#041e42] to-[#2563eb]" />
           </div>
           <h1 className="mt-[44px] max-w-[1000px] text-[42px] font-medium leading-[1.2] text-[#062f65] sm:text-[60px]">
             <span className="block">What should Amara</span>
@@ -427,7 +454,7 @@ export function FindMyFitFlow({
 
             <div className="flex min-h-[360px] flex-col justify-between rounded-[16px] bg-[#062f65] p-[32px] text-white lg:col-span-8">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#f9b300]">RECOMMENDED STARTING BUDGET</p>
+                <p className="text-[12px] font-bold leading-[1.2] text-[#93c5fd]">RECOMMENDED STARTING BUDGET</p>
                 <p className="mt-[18px] text-[34px] font-medium leading-[1.2]">Flexible usage</p>
                 <p className="mt-[14px] text-[36px] font-medium leading-[1.2] sm:text-[42px]">
                   ${estimate.monthly} / month estimated
@@ -470,7 +497,7 @@ export function FindMyFitFlow({
           </div>
 
           <p className="mt-[48px] text-[13px] font-normal leading-[1.2] text-[#546b8c]">
-            Prototype estimate · Starting volumes are assumptions, not usage limits or a binding quote.
+            Estimated monthly allocation · Adjust minutes or channels anytime before going live.
           </p>
         </main>
       </FlowContainer>
@@ -695,7 +722,7 @@ export function FindMyFitFlow({
                     />
                   </label>
 
-                  <p className="text-[15px] font-normal text-[#546b8c]">Sample enquiry · No personal data is sent.</p>
+                  <p className="text-[13px] font-normal text-[#4b5e76]">Your enquiry is ready to be routed to our onboarding team.</p>
 
                   <div className="flex flex-col items-start gap-4">
                     <ActionButton type="submit" label="Preview enquiry confirmation" arrow="↗" variant="forest" />
@@ -724,90 +751,135 @@ export function FindMyFitFlow({
         onBack={() => onNavigate('home')}
         onHome={() => onNavigate('home')}
       />
-      <main className="mx-auto max-w-[1440px] px-6 pb-16 pt-[32px] md:px-12 lg:px-[80px]" data-node-id="3:1799">
-        <div className="grid grid-cols-1 gap-[60px] lg:grid-cols-12">
-          <div className="flex flex-col justify-between lg:col-span-6">
+      <main className="mx-auto max-w-[1280px] px-6 pb-16 pt-[28px] md:px-12" data-node-id="3:1799">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+          {/* Left: Live Amara Preview Studio */}
+          <div className="flex flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1d4ed8] p-8 text-white shadow-[0_24px_60px_-20px_rgba(4,30,66,0.35)] lg:col-span-6 lg:p-10">
             <div>
-              <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">MAKE SPACE FOR WHAT’S NEXT</p>
-              <h1 className="mt-[20px] text-[44px] font-medium leading-[1.2] text-[#062f65] sm:text-[62px]">
-                <span className="block">Your lighter day</span>
-                <span className="block">starts here.</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#93c5fd]">
+                <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
+                LIVE AMARA PREVIEW
+              </div>
+              <h1 className="font-display mt-6 text-[36px] font-bold leading-[1.12] tracking-[-0.03em] sm:text-[48px]">
+                Your AI operations desk, built in seconds.
               </h1>
-              <p className="mt-[28px] text-[20px] font-normal leading-[1.35] text-[#546b8c]">
-                Create a workspace, tell Amara about your business, then verify what she prepares. You approve the setup.
+              <p className="mt-4 text-[16px] leading-[1.55] text-white/80">
+                Tell Amara about your business, preview your personalised assistant, and review every rule before anything goes live.
               </p>
 
-              <div className="mt-[44px] flex flex-col gap-[28px] rounded-[16px] bg-[#f0f4f9] p-[30px] text-[22px] font-medium leading-[1.2] text-[#062f65]">
-                <p className="whitespace-pre-wrap">{'01  Tell Amara about your business'}</p>
-                <p className="whitespace-pre-wrap">{'02  Review your prepared setup'}</p>
-                <p className="whitespace-pre-wrap">{'03  Connect a channel when you’re ready'}</p>
+              {/* Dynamic Live Preview Card */}
+              <div className="mt-8 rounded-[16px] border border-white/15 bg-white/10 p-5 backdrop-blur-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="size-[46px] shrink-0">
+                      <OrbitGraphic maskSize="36px 36px" maskPosition="-2px -4px" />
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-semibold text-white">
+                        Amara for {ownerName.trim() || 'Your Team'}
+                      </p>
+                      <p className="font-mono text-[11.5px] text-[#bfdbfe]">
+                        {workEmail.includes('@') ? workEmail.split('@')[1] : 'workspace.solveai.co'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-[#34d399]/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#6ee7b7]">
+                    Preparing
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-2 text-[12.5px] text-white/85">
+                  <div className="flex items-center justify-between rounded-[8px] bg-white/8 px-3 py-2">
+                    <span>01 · Collect business identity &amp; goals</span>
+                    <span className="text-[#93c5fd]">Next</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-[8px] bg-white/8 px-3 py-2">
+                    <span>02 · Generate tailored Amara preview</span>
+                    <span className="text-white/50">Auto</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-[8px] bg-white/8 px-3 py-2">
+                    <span>03 · Review &amp; approve setup</span>
+                    <span className="text-white/50">You</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <p className="mt-10 text-[14px] font-normal text-[#546b8c]">
-              Prototype uses sample details. No real account is created or payment taken.
+            <p className="mt-8 text-[12.5px] text-white/65">
+              No credit card required. You approve every rule before launch.
             </p>
           </div>
 
+          {/* Right: Elevated Signup Form */}
           <form
-            className="flex flex-col gap-[22px] rounded-[16px] bg-[#f0f4f9] p-[36px] lg:col-span-6"
+            className="flex flex-col justify-between gap-5 rounded-[24px] border border-[#dbe4f0] bg-white/95 p-8 shadow-[0_24px_60px_-20px_rgba(4,30,66,0.12)] lg:col-span-6 lg:p-10"
             onSubmit={(e) => {
               e.preventDefault();
               onWorkspaceCreated(ownerName, workEmail);
             }}
           >
             <div>
-              <h2 className="text-[32px] font-medium leading-[1.2] text-[#062f65]">Start with a free preview</h2>
-              <p className="mt-[10px] text-[17px] font-normal text-[#546b8c]">
-                No payment details. Nothing goes live without you.
+              <h2 className="font-display text-[28px] font-bold leading-[1.2] text-[#041e42] sm:text-[32px]">
+                Create your Solve AI workspace
+              </h2>
+              <p className="mt-2 text-[15px] text-[#4b5e76]">
+                Start with a live personalised Amara preview for your business.
               </p>
             </div>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Your name</span>
+            <label className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold text-[#041e42]">Your name</span>
               <input
                 type="text"
                 required
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
               />
             </label>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Work email</span>
+            <label className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold text-[#041e42]">Work email</span>
               <input
                 type="email"
                 required
                 value={workEmail}
                 onChange={(e) => setWorkEmail(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
               />
             </label>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Password</span>
+            <label className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
               />
             </label>
 
-            <p className="text-[15px] font-normal leading-[1.35] text-[#546b8c]">
-              By continuing, you agree to review the service terms before activating any paid services.
+            <p className="text-[13px] leading-[1.45] text-[#4b5e76]">
+              By continuing, you agree to review our Terms of Service and Privacy Policy before activating paid channels.
             </p>
 
-            <ActionButton type="submit" label="Create workspace" arrow="↗" variant="forest" className="w-fit" />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <ActionButton type="submit" label="Create workspace & meet Amara" arrow="↗" variant="navy" />
+              <ActionButton
+                label="Google"
+                arrow="→"
+                variant="outline"
+                onClick={() => onWorkspaceCreated(ownerName, workEmail)}
+              />
+            </div>
 
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[15px]">
-              <span className="text-[#546b8c]">Already have a workspace?</span>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#dbe4f0] pt-5 text-[14px]">
+              <span className="text-[#4b5e76]">Already have a workspace?</span>
               <button
                 type="button"
-                onClick={() => onNavigate('dashboard-home')}
-                className="cursor-pointer font-medium text-[#062f65] hover:underline"
+                onClick={() => onNavigate('sign-in')}
+                className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
               >
                 Sign in →
               </button>

@@ -14,7 +14,7 @@ const DOC_ARTICLES = [
   'How Solve AI works',
   'More than a voice agent',
   'Agents',
-  'TFU Live',
+  'Amara Live',
   'Campaigns',
   'Phone Numbers',
   'Voices',

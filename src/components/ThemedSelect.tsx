@@ -91,7 +91,7 @@ export function ThemedSelect({
                 }}
                 className={`themed-select-option flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] transition-colors ${
                   selected
-                    ? 'bg-[#fff8e5] font-medium text-[#062f65]'
+                    ? 'bg-[#eff6ff] font-semibold text-[#041e42]'
                     : 'text-[#062f65] hover:bg-[#f0f4f9]'
                 }`}
               >

@@ -173,7 +173,7 @@ export function AmaraActivationScreen({
         />
         <motion.path
           d="M-60 540 C 240 430, 540 620, 860 490 S 1200 420, 1500 540"
-          stroke="#f9b300"
+          stroke="#2563eb"
           strokeOpacity="0.45"
           strokeWidth="2.2"
           strokeDasharray="14 12"
@@ -286,9 +286,9 @@ export function AmaraActivationScreen({
               }
               onComplete();
             }}
-            className="h-[48px] cursor-pointer rounded-[10px] bg-[#062f65] px-8 text-[15px] font-medium text-white shadow-lg transition-transform hover:scale-[1.03]"
+            className="h-[48px] cursor-pointer rounded-[10px] bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#1d4ed8] px-8 text-[15px] font-semibold text-white shadow-lg transition-transform hover:scale-[1.03]"
           >
-            My dashboard →
+            Continue to Solve AI →
           </button>
         </motion.div>
       )}
