@@ -161,7 +161,7 @@ export function SettingsScreen({
                   type="button"
                   onClick={() => setSection(item.id)}
                   className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                    active ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
                   }`}
                 >
                   <span className="size-1.5 rounded-full bg-current opacity-60" />
@@ -181,7 +181,7 @@ export function SettingsScreen({
                   type="button"
                   onClick={() => setSection(item.id)}
                   className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                    active ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
                   }`}
                 >
                   <span className="size-1.5 rounded-full bg-current opacity-60" />
@@ -671,7 +671,7 @@ export function SettingsScreen({
                   <button
                     type="button"
                     onClick={onOpenCommandPalette}
-                    className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-[#dde5ef] bg-white px-6 py-3 text-[22px] font-medium text-[#062f65] shadow-xs hover:bg-[#fff8e5]"
+                    className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-[#dde5ef] bg-white px-6 py-3 text-[22px] font-medium text-[#062f65] shadow-xs hover:bg-[#eff6ff]"
                   >
                     ⌘ K
                   </button>
@@ -929,7 +929,7 @@ export function SettingsScreen({
               Connect only what you need. Amara takes care of the setup after you grant access.
             </p>
 
-            <div className="mt-5 rounded-[12px] bg-[#fff8e5] px-5 py-4">
+            <div className="mt-5 rounded-[12px] bg-[#eff6ff] px-5 py-4">
               <p className="text-[11px] font-bold text-[#536477]">START WITH ONE CHANNEL</p>
               <p className="mt-1 text-[15px] font-medium text-[#062f65]">
                 Connect an inbox or business number so Amara can receive enquiries.

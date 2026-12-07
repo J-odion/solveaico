@@ -189,7 +189,7 @@ export function WhatsAppChatsScreen() {
                   type="button"
                   onClick={() => setSelectedId(thread.id)}
                   className={`flex cursor-pointer flex-col gap-1.5 p-4 text-left transition-colors ${
-                    selected ? 'bg-[#fff8e5]' : 'hover:bg-[#f0f4f9]'
+                    selected ? 'bg-[#eff6ff]' : 'hover:bg-[#f0f4f9]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">

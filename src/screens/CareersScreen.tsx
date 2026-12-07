@@ -217,7 +217,7 @@ export function CareersScreen({
               >
                 <div className="max-w-[720px]">
                   <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#536477]">
-                    <span className="rounded-full bg-[#fff8e5] px-2.5 py-0.5 font-medium text-[#062f65]">
+                    <span className="rounded-full bg-[#eff6ff] px-2.5 py-0.5 font-medium text-[#062f65]">
                       {role.category}
                     </span>
                     <span>{role.location}</span>
@@ -249,7 +249,7 @@ export function CareersScreen({
         </div>
 
         {/* Open Pitch */}
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-[#f9b300] p-7">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-[#2563eb] p-7">
           <div>
             <h2 className="text-[24px] font-medium text-[#062f65]">Don’t see your exact role?</h2>
             <p className="mt-1 text-[14px] text-[#062f65]">

@@ -485,7 +485,7 @@ export default function App() {
       <SubtleConnectionBackdrop />
       <motion.div
         style={{ scaleX, transformOrigin: '0%' }}
-        className="fixed inset-x-0 top-0 z-50 h-[3px] bg-linear-to-r from-[#062f65] via-[#2563eb] to-[#f9b300]"
+        className="fixed inset-x-0 top-0 z-50 h-[3px] bg-linear-to-r from-[#041e42] via-[#2563eb] to-[#60a5fa]"
       />
       {/* Navigation */}
       <header className="relative z-20 w-full bg-white" data-node-id="1:166">
@@ -756,7 +756,7 @@ export default function App() {
                 data-node-id="1:197"
               >
                 <span className="block">One assistant.</span>
-                <span className="block text-[#f9b300]">Less on your plate.</span>
+                <span className="block text-[#60a5fa]">Less on your plate.</span>
               </motion.h2>
               <motion.div
                 initial={{ opacity: 0, x: 24 }}
@@ -787,7 +787,7 @@ export default function App() {
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-                className="pointer-events-none absolute -inset-[120%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_250deg,#f9b300_305deg,#cde85a_340deg,transparent_360deg)]"
+                className="pointer-events-none absolute -inset-[120%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_250deg,#2563eb_305deg,#60a5fa_340deg,transparent_360deg)]"
               />
               {/* One-time disruptive light sweep across the card */}
               <motion.div
@@ -825,7 +825,7 @@ export default function App() {
                       onClick={() => setActiveDemoId(demo.id)}
                       className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all ${
                         activeDemo.id === demo.id
-                          ? 'bg-[#f9b300] text-[#062f65] shadow-sm'
+                          ? 'bg-[#2563eb] text-white shadow-sm'
                           : 'bg-white/10 text-white/80 hover:bg-white/20 hover:text-white'
                       }`}
                     >
@@ -936,7 +936,7 @@ export default function App() {
         </section>
 
         {/* How it works — simple setup */}
-        <section id="how-it-works" className="w-full bg-[#fff8e5]" data-node-id="1:217">
+        <section id="how-it-works" className="ai-grid-bg w-full border-y border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="1:217">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-[28px] px-6 py-[84px] md:px-12 lg:px-[80px]">
             <motion.p
               initial={{ opacity: 0, x: -16 }}
@@ -1114,7 +1114,7 @@ export default function App() {
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className={active ? 'text-[#f9b300]' : 'text-[#536477]'}>{stage.step}</span>
+                      <span className={active ? 'text-[#60a5fa]' : 'text-[#536477]'}>{stage.step}</span>
                       <span className={active ? 'text-[#cde85a]' : 'text-[#536477]'}>{stage.timing}</span>
                     </div>
                     <p className="mt-2 text-[16px] font-medium">{stage.title}</p>
@@ -1174,7 +1174,7 @@ export default function App() {
         </section>
 
         {/* Cost of Silence + Regional Carrier Footprint + Industry Use-Cases */}
-        <section className="w-full bg-[#fff8e5]" data-node-id="cost-of-silence">
+        <section className="ai-grid-bg w-full border-y border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="cost-of-silence">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-[84px] md:px-12 lg:px-[80px]">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
@@ -1255,7 +1255,7 @@ export default function App() {
                     <span key={b}>✓ {b}</span>
                   ))}
                 </div>
-                <span className="rounded-full bg-[#fff8e5] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
+                <span className="rounded-full bg-[#eff6ff] px-3 py-1 text-[12px] font-semibold text-[#1d4ed8]">
                   {activeIndustry.metric}
                 </span>
               </div>
@@ -1335,7 +1335,7 @@ export default function App() {
             </div>
 
             <div className="flex w-full flex-col justify-between rounded-[14px] bg-[#062f65] p-7 text-white lg:w-5/12">
-              <p className="text-[11px] font-bold tracking-wider text-[#f9b300]">EXECUTIVE PROOF</p>
+              <p className="text-[11px] font-bold tracking-wider text-[#60a5fa]">EXECUTIVE PROOF</p>
               <p className="mt-4 text-[20px] font-medium leading-[1.4]">
                 “Solve AI raised our booking conversion from 31% to 84% in 60 days. Inbound inquiries get answered immediately at midnight without overtime overhead.”
               </p>
@@ -1347,7 +1347,7 @@ export default function App() {
         </section>
 
         {/* Start with Amara — Split asymmetric CTA */}
-        <section className="relative w-full overflow-hidden bg-[#f9b300]" data-node-id="1:265">
+        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1d4ed8]" data-node-id="1:265">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-6 py-[84px] md:px-12 lg:flex-row lg:items-center lg:px-[80px]">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -1356,12 +1356,12 @@ export default function App() {
               transition={{ duration: 0.45 }}
               className="max-w-[620px]"
             >
-              <p className="text-[12px] font-bold leading-[1.45] text-[#062f65]" data-node-id="1:266">
+              <p className="font-mono text-[11.5px] font-bold tracking-wider text-[#93c5fd]" data-node-id="1:266">
                 MORE TIME FOR YOUR BUSINESS
               </p>
-              <h2 className="mt-3 text-[38px] font-medium leading-[1.08] text-[#062f65] sm:text-[50px]" data-node-id="1:267">
+              <h2 className="font-display mt-3 text-[38px] font-bold leading-[1.08] text-white sm:text-[50px]" data-node-id="1:267">
                 <span className="block">You set the direction.</span>
-                <span className="block">Amara handles the heavy lifting.</span>
+                <span className="block text-[#93c5fd]">Amara handles the heavy lifting.</span>
               </h2>
             </motion.div>
 
@@ -1370,26 +1370,26 @@ export default function App() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="flex w-full max-w-[440px] flex-col gap-4 rounded-[16px] bg-[#062f65] p-6 text-white shadow-xl"
+              className="flex w-full max-w-[440px] flex-col gap-4 rounded-[18px] border border-white/15 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-md"
               data-node-id="1:268"
             >
               <div className="flex items-center justify-between text-[12px] text-[#dce6f4]">
-                <span className="inline-flex items-center gap-2 font-semibold text-[#cde85a]">
-                  <span className="size-2 animate-pulse rounded-full bg-[#cde85a]" />
-                  READY IN 2 MINUTES
+                <span className="inline-flex items-center gap-2 font-mono font-semibold text-[#34d399]">
+                  <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
+                  READY IN SECONDS
                 </span>
-                <span>24/7 · &lt;1s response</span>
+                <span className="font-mono text-[#bfdbfe]">24/7 · &lt;1s response</span>
               </div>
-              <p className="text-[15px] leading-[1.45] text-[#dce6f4]" data-node-id="1:270">
+              <p className="text-[15px] leading-[1.5] text-white/85" data-node-id="1:270">
                 A simple start. Answer two quick questions and launch your personalised workspace.
               </p>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-[12px] text-[#9cb0cc]">You stay in control.</span>
+                <span className="text-[12px] text-[#bfdbfe]">You stay in control.</span>
                 <button
                   type="button"
                   onClick={() => navigate('fit-size')}
                   data-node-id="1:269"
-                  className="inline-flex h-[46px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#f9b300] px-5 text-[15px] font-semibold text-[#062f65] transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-[46px] cursor-pointer items-center gap-2 rounded-[10px] bg-white px-5 text-[14.5px] font-semibold text-[#041e42] shadow-md transition-transform hover:scale-[1.03]"
                 >
                   <span>Find my fit</span>
                   <span>↗</span>

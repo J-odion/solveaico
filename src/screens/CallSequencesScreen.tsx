@@ -214,7 +214,7 @@ export function CallSequencesScreen() {
             </div>
 
             {/* Step 2: Reminder Message + Time Slot */}
-            <div className="mt-4 rounded-[10px] border border-[#dde5ef] bg-[#fff8e5]/50 p-4">
+            <div className="mt-4 rounded-[10px] border border-[#dde5ef] bg-[#eff6ff]/50 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] font-bold text-[#062f65]">STEP 02 · REMINDER MESSAGE</span>
                 <span className="text-[11px] font-medium text-[#536477]">

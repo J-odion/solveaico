@@ -64,7 +64,7 @@ export function GuideDocumentationScreen() {
                 type="button"
                 onClick={() => setSelectedArticle(article)}
                 className={`shrink-0 cursor-pointer rounded-[6px] px-3 py-1.5 text-left text-[13px] ${
-                  active ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477] hover:bg-[#f0f4f9]'
+                  active ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477] hover:bg-[#f0f4f9]'
                 }`}
               >
                 {article}

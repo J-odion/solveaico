@@ -69,7 +69,7 @@ export function SettingsReferEarnPage({ onSaved }: { onSaved: (msg: string) => v
               of their plan, every month they stay.
             </p>
           </div>
-          <div className="flex flex-1 flex-col justify-center rounded-[12px] border border-[#dde5ef] bg-[#fff8e5] p-6">
+          <div className="flex flex-1 flex-col justify-center rounded-[12px] border border-[#dde5ef] bg-[#eff6ff] p-6">
             <p className="text-[44px] font-medium leading-none text-[#062f65]">+$750</p>
             <p className="mt-3 text-[16px] leading-[1.35] text-[#536477]">
               when they choose the done-for-you plan.
@@ -295,7 +295,7 @@ export function SettingsUserManagementPage({
                     className={`inline-block rounded-full px-3 py-1 text-[12px] font-medium ${
                       u.status === 'Active'
                         ? 'bg-[#e8f4ed] text-[#26734c]'
-                        : 'bg-[#fff8e5] text-[#805900]'
+                        : 'bg-[#eff6ff] text-[#805900]'
                     }`}
                   >
                     {u.status}

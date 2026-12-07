@@ -240,7 +240,7 @@ export function ApprovalsScreen({
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                       item.category === 'escalated'
                         ? 'bg-[#fef2f2] text-[#991b1b]'
-                        : 'bg-[#fff8e5] text-[#aa6028]'
+                        : 'bg-[#eff6ff] text-[#aa6028]'
                     }`}
                   >
                     {item.tag}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import imgDashboardIcon from '../assets/icon-dashboard.svg';
 import imgHomeIcon from '../assets/icon-home.svg';
@@ -56,6 +57,8 @@ function WorkspaceShell({
   pendingApprovalsCount,
   isCompact,
   isDark,
+  autonomyLevel,
+  onChangeAutonomy,
   onToggleCompact,
   onOpenCommandPalette,
   onOpenSettingsSection,
@@ -69,6 +72,8 @@ function WorkspaceShell({
   pendingApprovalsCount: number;
   isCompact: boolean;
   isDark: boolean;
+  autonomyLevel: number;
+  onChangeAutonomy: (val: number) => void;
   onToggleCompact: () => void;
   onOpenCommandPalette: () => void;
   onOpenSettingsSection: (section: SettingsSectionId) => void;
@@ -78,46 +83,66 @@ function WorkspaceShell({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const isHybridOrMore = autonomyLevel < 75;
+  const isManualMode = autonomyLevel < 35;
+  const autonomyLabel = autonomyLevel >= 75 ? 'Autonomous' : autonomyLevel >= 35 ? 'Hybrid' : 'Manual';
+
   const navGroups: {
     group: string;
     items: { id: WorkspaceTab; iconSrc: string; label: string; badge?: number }[];
   }[] = [
     {
-      group: 'Command',
+      group: 'Core',
       items: [
         { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Amara Hub' },
-        {
-          id: 'dashboard-approvals',
-          iconSrc: imgApprovalIcon,
-          label: 'Approvals',
-          badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
-        },
         { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Insights' },
+        ...(isHybridOrMore
+          ? [
+              {
+                id: 'dashboard-approvals' as WorkspaceTab,
+                iconSrc: imgApprovalIcon,
+                label: 'Approvals',
+                badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+              },
+            ]
+          : []),
       ],
     },
+    ...(isHybridOrMore
+      ? [
+          {
+            group: 'Channels',
+            items: [
+              { id: 'dashboard-calls' as WorkspaceTab, iconSrc: imgCallsIcon, label: 'Calls' },
+              { id: 'dashboard-whatsapp' as WorkspaceTab, iconSrc: imgConversationIcon, label: 'WhatsApp' },
+              { id: 'dashboard-calendars' as WorkspaceTab, iconSrc: imgCalendarIcon, label: 'Calendars' },
+            ],
+          },
+        ]
+      : []),
+    ...(isManualMode
+      ? [
+          {
+            group: 'Studio',
+            items: [
+              { id: 'dashboard-agents' as WorkspaceTab, iconSrc: imgAgentsIcon, label: 'Agents & Training' },
+              { id: 'dashboard-sequences' as WorkspaceTab, iconSrc: imgRoadmapIcon, label: 'Sequences' },
+              { id: 'dashboard-contacts' as WorkspaceTab, iconSrc: imgContactsIcon, label: 'Contacts' },
+              { id: 'dashboard-numbers' as WorkspaceTab, iconSrc: imgCallsIcon, label: 'Numbers' },
+            ],
+          },
+        ]
+      : []),
     {
-      group: 'Channels',
+      group: 'Workspace',
       items: [
-        { id: 'dashboard-calls', iconSrc: imgCallsIcon, label: 'Calls' },
-        { id: 'dashboard-whatsapp', iconSrc: imgConversationIcon, label: 'WhatsApp' },
-        { id: 'dashboard-calendars', iconSrc: imgCalendarIcon, label: 'Calendars' },
-      ],
-    },
-    {
-      group: 'Studio',
-      items: [
-        { id: 'dashboard-agents', iconSrc: imgAgentsIcon, label: 'Agents & Training' },
-        { id: 'dashboard-sequences', iconSrc: imgRoadmapIcon, label: 'Sequences' },
-        { id: 'dashboard-contacts', iconSrc: imgContactsIcon, label: 'Contacts' },
-        { id: 'dashboard-numbers', iconSrc: imgCallsIcon, label: 'Numbers' },
-      ],
-    },
-    {
-      group: 'System',
-      items: [
-        { id: 'dashboard-subaccounts', iconSrc: imgAccountsIcon, label: 'Workspaces' },
-        { id: 'dashboard-billing', iconSrc: imgBillingIcon, label: 'Billing' },
-        { id: 'dashboard-roadmap', iconSrc: imgRoadmapIcon, label: 'Roadmap' },
+        ...(isManualMode
+          ? [
+              { id: 'dashboard-subaccounts' as WorkspaceTab, iconSrc: imgAccountsIcon, label: 'Workspaces' },
+              { id: 'dashboard-billing' as WorkspaceTab, iconSrc: imgBillingIcon, label: 'Billing' },
+              { id: 'dashboard-roadmap' as WorkspaceTab, iconSrc: imgRoadmapIcon, label: 'Roadmap' },
+            ]
+          : []),
         { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
       ],
     },
@@ -129,19 +154,19 @@ function WorkspaceShell({
   return (
     <div className={`relative min-h-screen w-full bg-white text-[#062f65] ${isDark ? 'theme-dark' : ''}`}>
       <SubtleConnectionBackdrop />
-      <header className="sticky top-0 z-30 w-full border-b border-[#dde5ef] bg-white">
-        <div className="flex h-[88px] w-full items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 lg:gap-10">
-            <div className="flex w-[124px] shrink-0 items-center sm:w-[142px] lg:w-[200px]">
+      <header className="sticky top-0 z-30 w-full border-b border-[#dbe4f0] bg-white/90 backdrop-blur-md">
+        <div className="flex h-[68px] w-full items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4 lg:gap-8">
+            <div className="flex w-[116px] shrink-0 items-center sm:w-[132px] lg:w-[180px]">
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="relative h-[46px] w-[124px] shrink-0 cursor-pointer sm:h-[52px] sm:w-[142px]"
+                className="relative h-[40px] w-[116px] shrink-0 cursor-pointer sm:h-[44px] sm:w-[130px]"
               >
-                <img alt="Solve AI" className="h-full w-full object-cover" src={imgOfficialSolveAiLogo} />
+                <img alt="Solve AI" className="h-full w-full object-contain" src={imgOfficialSolveAiLogo} />
               </button>
             </div>
-            <p className="hidden text-[13px] text-[#536477] sm:block whitespace-pre-wrap">
+            <p className="hidden font-mono text-[12px] text-[#4b5e76] sm:block whitespace-pre-wrap">
               {`${businessName}  /  ${breadcrumbLabel}`}
             </p>
           </div>
@@ -181,7 +206,13 @@ function WorkspaceShell({
                 title="Refer and earn"
                 className="group relative flex size-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[15px] text-[#062f65] hover:bg-[#f0f4f9]"
               >
-                <span>🎁</span>
+                <svg className="size-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 12 20 22 4 22 4 12" />
+                  <rect x="2" y="7" width="20" height="5" />
+                  <line x1="12" y1="22" x2="12" y2="7" />
+                  <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                  <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                </svg>
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute top-full z-40 mt-2 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:block group-hover:opacity-100"
@@ -197,7 +228,11 @@ function WorkspaceShell({
                 title="Logout"
                 className="group relative flex size-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[15px] text-[#062f65] hover:bg-[#f0f4f9]"
               >
-                <span>↩</span>
+                <svg className="size-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute top-full z-40 mt-2 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:block group-hover:opacity-100"
@@ -222,7 +257,7 @@ function WorkspaceShell({
 
         {/* Mobile Workspace Menu Dropdown */}
         {mobileMenuOpen && (
-          <div className="absolute inset-x-0 top-[88px] z-40 max-h-[calc(100vh-88px)] overflow-y-auto border-b border-[#dde5ef] bg-white px-4 py-4 shadow-xl lg:hidden">
+          <div className="absolute inset-x-0 top-[68px] z-40 max-h-[calc(100vh-68px)] overflow-y-auto border-b border-[#dbe4f0] bg-white px-4 py-4 shadow-xl lg:hidden">
             <div className="mb-3 flex items-center justify-between px-2">
               <div>
                 <p className="text-[14px] font-medium text-[#062f65]">{businessName}</p>
@@ -279,8 +314,8 @@ function WorkspaceShell({
       <div className="flex w-full flex-col lg:flex-row">
         {/* Desktop Left Sidebar — Ultra-compact for smaller screens */}
         <aside
-          className={`hidden shrink-0 flex-col justify-between border-r border-[#dde5ef] bg-[#f0f4f9] px-2 py-3 transition-all duration-200 lg:sticky lg:top-[88px] lg:z-50 lg:flex lg:h-[calc(100vh-88px)] lg:overflow-visible ${
-            isCompact ? 'lg:w-[58px]' : 'lg:w-[196px]'
+          className={`hidden shrink-0 flex-col justify-between border-r border-[#dbe4f0] bg-[#f4f7fb] px-2 py-3 transition-all duration-200 lg:sticky lg:top-[68px] lg:z-50 lg:flex lg:h-[calc(100vh-68px)] lg:overflow-visible ${
+            isCompact ? 'lg:w-[58px]' : 'lg:w-[204px]'
           }`}
         >
           <div>
@@ -301,7 +336,14 @@ function WorkspaceShell({
 
             <nav className="flex flex-col gap-3 overflow-x-auto lg:overflow-visible">
               {navGroups.map((grp) => (
-                <div key={grp.group} className="flex flex-col gap-0.5">
+                <motion.div
+                  key={grp.group}
+                  layout
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex flex-col gap-0.5"
+                >
                   {!isCompact && (
                     <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#4b5e76]/80">
                       {grp.group}
@@ -347,7 +389,7 @@ function WorkspaceShell({
                       </button>
                     );
                   })}
-                </div>
+                </motion.div>
               ))}
             </nav>
 
@@ -356,15 +398,30 @@ function WorkspaceShell({
                 <div className="flex items-center justify-between">
                   <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
                     <span className="inline-block size-[6px] animate-pulse rounded-full bg-emerald-400" />
-                    AMARA CORE
+                    {autonomyLabel.toUpperCase()}
                   </p>
-                  <AiWaveform active bars={10} colorClass="bg-[#60a5fa]" heightClass="h-3.5" />
+                  <AiWaveform active bars={8} colorClass="bg-[#60a5fa]" heightClass="h-3" />
                 </div>
-                <p className="mt-2 font-mono text-[10.5px] text-white/80">
-                  v2.4 · 310ms · 97.8% conf
-                </p>
-                <p className="mt-1 text-[11px] leading-[1.35] text-white/70">
-                  Routine work runs autonomously. Exceptions route to Approvals.
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={autonomyLevel}
+                  onChange={(e) => onChangeAutonomy(Number(e.target.value))}
+                  aria-label="Sidebar autonomy slider"
+                  className="mt-2.5 w-full cursor-pointer accent-[#60a5fa]"
+                />
+                <div className="mt-1 flex justify-between font-mono text-[9px] text-[#bfdbfe]">
+                  <span>Manual</span>
+                  <span>Hybrid</span>
+                  <span>Auto</span>
+                </div>
+                <p className="mt-2 text-[10.5px] leading-[1.35] text-white/75">
+                  {autonomyLevel >= 75
+                    ? 'Minimal sidebar active. Slide left to unlock manual menus.'
+                    : autonomyLevel >= 35
+                      ? 'Hybrid mode: channels & approvals unlocked.'
+                      : 'Manual mode: all studio & workspace tools visible.'}
                 </p>
               </div>
             )}
@@ -379,7 +436,13 @@ function WorkspaceShell({
                 title="Refer and earn"
                 className="group relative flex size-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[15px] text-[#062f65] hover:bg-[#f0f4f9]"
               >
-                <span>🎁</span>
+                <svg className="size-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 12 20 22 4 22 4 12" />
+                  <rect x="2" y="7" width="20" height="5" />
+                  <line x1="12" y1="22" x2="12" y2="7" />
+                  <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                  <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                </svg>
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:block group-hover:opacity-100"
@@ -394,7 +457,11 @@ function WorkspaceShell({
                 title="Logout"
                 className="group relative flex size-[36px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dde5ef] bg-white text-[15px] text-[#062f65] hover:bg-[#f0f4f9]"
               >
-                <span>↩</span>
+                <svg className="size-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute left-full z-[9999] ml-3 hidden whitespace-nowrap rounded-[6px] bg-[#062f65] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:block group-hover:opacity-100"
@@ -449,6 +516,26 @@ export function WorkspaceDashboard({
   const [isCompact, setIsCompact] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId>('profile');
+  const [autonomyLevel, setAutonomyLevel] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const raw = window.localStorage.getItem('amara_autonomy_level');
+      if (raw !== null) {
+        const parsed = Number(raw);
+        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 100) return parsed;
+      }
+    }
+    return 88;
+  });
+
+  const handleChangeAutonomy = (val: number) => {
+    const clamped = Math.max(0, Math.min(100, val));
+    setAutonomyLevel(clamped);
+    try {
+      window.localStorage.setItem('amara_autonomy_level', String(clamped));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const openSettingsSection = (section: SettingsSectionId) => {
     setSettingsSection(section);
@@ -485,6 +572,8 @@ export function WorkspaceDashboard({
     pendingApprovalsCount,
     isCompact,
     isDark,
+    autonomyLevel,
+    onChangeAutonomy: handleChangeAutonomy,
     onToggleCompact: () => setIsCompact((prev) => !prev),
     onOpenCommandPalette: () => setPaletteOpen(true),
     onOpenSettingsSection: openSettingsSection,
@@ -494,9 +583,11 @@ export function WorkspaceDashboard({
   const renderScreen = () => {
     if (screen === 'dashboard-home') {
       return (
-        <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Home" rightAction={helpButton} {...shellProps}>
+        <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Amara Hub" rightAction={helpButton} {...shellProps}>
           <HomeConversationScreen
             businessName={profile.name}
+            autonomyLevel={autonomyLevel}
+            onChangeAutonomy={handleChangeAutonomy}
             onNavigate={onNavigate}
             onOpenSettingsSection={openSettingsSection}
           />
@@ -637,9 +728,11 @@ export function WorkspaceDashboard({
     }
 
     return (
-      <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Home" rightAction={helpButton} {...shellProps}>
+      <WorkspaceShell activeTab="dashboard-home" breadcrumbLabel="Amara Hub" rightAction={helpButton} {...shellProps}>
         <HomeConversationScreen
           businessName={profile.name}
+          autonomyLevel={autonomyLevel}
+          onChangeAutonomy={handleChangeAutonomy}
           onNavigate={onNavigate}
           onOpenSettingsSection={openSettingsSection}
         />

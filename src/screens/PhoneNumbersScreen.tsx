@@ -291,7 +291,7 @@ export function PhoneNumbersScreen({ onNavigate }: { onNavigate: (screen: RouteS
             onClick={() => setTab(item.id as NumberTab)}
             className={`cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[13px] ${
               tab === item.id
-                ? 'bg-[#fff8e5] font-medium text-[#062f65]'
+                ? 'bg-[#eff6ff] font-medium text-[#062f65]'
                 : 'text-[#536477] hover:text-[#062f65]'
             }`}
           >

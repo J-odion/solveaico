@@ -43,7 +43,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
           type="button"
           onClick={() => setTab('overview')}
           className={`cursor-pointer rounded-[10px] px-[16px] py-[8px] text-[14px] ${
-            tab === 'overview' ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
+            tab === 'overview' ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
           }`}
         >
           Overview
@@ -52,17 +52,17 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
           type="button"
           onClick={() => setTab('rebilling')}
           className={`flex cursor-pointer items-center gap-1.5 rounded-[10px] px-[16px] py-[8px] text-[14px] ${
-            tab === 'rebilling' ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
+            tab === 'rebilling' ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
           }`}
         >
           <span>Rebilling</span>
-          <span className="text-[12px] text-[#f9b300]">★</span>
+          <span className="text-[12px] text-[#2563eb]">★</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('activity')}
           className={`cursor-pointer rounded-[10px] px-[16px] py-[8px] text-[14px] ${
-            tab === 'activity' ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
+            tab === 'activity' ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477] hover:text-[#062f65]'
           }`}
         >
           Activity
@@ -132,7 +132,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="text-[15px] font-medium text-[#062f65]">Bonus: 50 minutes at no charge</p>
-                  <span className="rounded-full bg-[#fff8e5] px-2.5 py-0.5 text-[11px] font-medium text-[#aa6028]">
+                  <span className="rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-medium text-[#aa6028]">
                     Bonus
                   </span>
                 </div>
@@ -224,7 +224,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
               </div>
 
               <div className="mt-[22px] flex items-start gap-5">
-                <div className="flex h-[72px] w-[60px] shrink-0 items-center justify-center rounded-[12px] bg-[#fff8e5] text-[34px] text-[#aa6028]">
+                <div className="flex h-[72px] w-[60px] shrink-0 items-center justify-center rounded-[12px] bg-[#eff6ff] text-[34px] text-[#aa6028]">
                   ◆
                 </div>
                 <div className="flex-1">
@@ -235,7 +235,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
                   </div>
                   <div className="mt-2 h-[7px] w-full overflow-hidden rounded-[12px] bg-[#dde5ef]">
                     <div
-                      className="h-full rounded-[12px] bg-linear-to-r from-[#d97706] to-[#f9b300]"
+                      className="h-full rounded-[12px] bg-linear-to-r from-[#d97706] to-[#2563eb]"
                       style={{ width: `${Math.min(100, Math.round((minutesLeft / Math.max(50, minutesLeft)) * 100))}%` }}
                     />
                   </div>
@@ -306,7 +306,7 @@ export function BillingScreen({ onNavigate }: BillingScreenProps) {
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-[15px] font-medium text-[#062f65]">Bonus: 50 minutes at no charge</p>
-                    <span className="rounded-full bg-[#fff8e5] px-2.5 py-0.5 text-[11px] font-medium text-[#aa6028]">
+                    <span className="rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-medium text-[#aa6028]">
                       Bonus
                     </span>
                   </div>

@@ -233,7 +233,7 @@ export function RoadmapScreen() {
             type="button"
             onClick={() => setFeedbackTab('review')}
             className={`cursor-pointer rounded-[8px] px-3.5 py-2 text-[13px] ${
-              feedbackTab === 'review' ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477]'
+              feedbackTab === 'review' ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477]'
             }`}
           >
             {`Under review  ${submittedIdeas.length}`}
@@ -242,7 +242,7 @@ export function RoadmapScreen() {
             type="button"
             onClick={() => setFeedbackTab('closed')}
             className={`cursor-pointer rounded-[8px] px-3.5 py-2 text-[13px] ${
-              feedbackTab === 'closed' ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#536477]'
+              feedbackTab === 'closed' ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#536477]'
             }`}
           >
             Closed &amp; declined  1
