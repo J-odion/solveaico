@@ -8,30 +8,10 @@ import type { RouteScreen } from '../types/app';
 import type { SettingsSectionId } from './SettingsScreen';
 
 const VOICES = [
-  {
-    name: 'Adaeze',
-    accent: 'Nigerian · Igbo',
-    pitch: 1.08,
-    sample: 'Hello, this is Amara calling from your studio. I would love to help schedule your brand discovery call.',
-  },
-  {
-    name: 'Tunde',
-    accent: 'Nigerian · Yoruba',
-    pitch: 0.94,
-    sample: 'Good morning! I am following up on your website enquiry and checking which time works best for you.',
-  },
-  {
-    name: 'Amina',
-    accent: 'Nigerian · Hausa',
-    pitch: 1.06,
-    sample: 'Hi there, thank you for reaching out. Let me confirm your goals and hold a calendar slot for you.',
-  },
-  {
-    name: 'Chidi',
-    accent: 'Nigerian · Pidgin',
-    pitch: 0.96,
-    sample: 'How far! Amara here. Make we lock in your consultation time for this week.',
-  },
+  { name: 'Adaeze', accent: 'Nigerian · Igbo', pitch: 1.08, sample: 'Hi, I am Amara. Ready to help.' },
+  { name: 'Tunde', accent: 'Nigerian · Yoruba', pitch: 0.94, sample: 'Hello, I am Amara. Let us begin.' },
+  { name: 'Amina', accent: 'Nigerian · Hausa', pitch: 1.06, sample: 'Hi, I am Amara. Ready to assist.' },
+  { name: 'Chidi', accent: 'Nigerian · Pidgin', pitch: 0.96, sample: 'How far! Amara here. Ready.' },
 ];
 
 type ConsoleMsg = {

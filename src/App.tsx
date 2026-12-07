@@ -1047,7 +1047,6 @@ export default function App() {
                   <span>{isPlayingSample ? '❚❚' : '▶'}</span>
                   <span>{isPlayingSample ? `Playing ${activeLang}…` : `Play ${activeLang} voice`}</span>
                 </button>
-                <p className="text-[15px] text-[#536477]">{LANGUAGE_GREETINGS[activeLang].display}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2" data-node-id="1:264">

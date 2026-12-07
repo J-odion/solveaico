@@ -28,48 +28,12 @@ type VoiceProfile = {
 };
 
 const VOICE_PROFILES: VoiceProfile[] = [
-  {
-    id: 'adaeze',
-    name: 'Adaeze',
-    accent: 'Nigerian · Igbo (Warm)',
-    sample: 'Hello, this is Amara calling from your studio. Let me help qualify your project and find a great time.',
-    pitch: 1.08,
-  },
-  {
-    id: 'tunde',
-    name: 'Tunde',
-    accent: 'Nigerian · Yoruba (Assured)',
-    sample: 'Good morning! I am following up on your website enquiry and checking which time works best for you.',
-    pitch: 0.94,
-  },
-  {
-    id: 'amina',
-    name: 'Amina',
-    accent: 'Nigerian · Hausa (Clear)',
-    sample: 'Hi there, thank you for reaching out. Let me confirm your goals and hold a calendar slot for you.',
-    pitch: 1.06,
-  },
-  {
-    id: 'chidi',
-    name: 'Chidi',
-    accent: 'Nigerian · Pidgin (Friendly)',
-    sample: 'How far! Amara desk here. Make we lock in your consultation time for this week.',
-    pitch: 0.96,
-  },
-  {
-    id: 'river',
-    name: 'River',
-    accent: 'American (Executive)',
-    sample: 'Hi, thanks for reaching out. I have reviewed your request and prepared two calendar options.',
-    pitch: 0.95,
-  },
-  {
-    id: 'heath',
-    name: 'Heath',
-    accent: 'British (Polished)',
-    sample: 'Good afternoon. I am coordinating your enquiry and confirming your preferred consultation window.',
-    pitch: 0.92,
-  },
+  { id: 'adaeze', name: 'Adaeze', accent: 'Nigerian · Igbo', sample: 'Hi, I am Amara. Ready to help.', pitch: 1.08 },
+  { id: 'tunde', name: 'Tunde', accent: 'Nigerian · Yoruba', sample: 'Hello, I am Amara. Let us schedule your call.', pitch: 0.94 },
+  { id: 'amina', name: 'Amina', accent: 'Nigerian · Hausa', sample: 'Hi, I am Amara. How can I help?', pitch: 1.06 },
+  { id: 'chidi', name: 'Chidi', accent: 'Nigerian · Pidgin', sample: 'How far! Amara here. Ready to assist.', pitch: 0.96 },
+  { id: 'river', name: 'River', accent: 'American', sample: 'Hi, I am Amara. Ready to assist.', pitch: 0.95 },
+  { id: 'heath', name: 'Heath', accent: 'British', sample: 'Hello, I am Amara. Ready when you are.', pitch: 0.92 },
 ];
 
 const STUDIO_STEPS = [
@@ -208,20 +172,17 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
   const personalityLabel = `${warmth >= 60 ? 'Warm' : 'Formal'} & ${conciseness >= 60 ? 'Concise' : 'Detailed'}`;
 
   const runSimulation = () => {
-    const tonePrefix =
-      warmth >= 60
-        ? `Thanks so much for reaching out to ${businessName}! `
-        : `Good day, thank you for contacting ${businessName}. `;
-    const approvalNote = escalatePricing
-      ? 'Since you asked about custom pricing, I am queuing your exact scope for our team’s quick approval and can hold a 20-minute discovery slot.'
-      : 'Our standard packages start with a 20-minute discovery call—would tomorrow at 10:00am work for you?';
-    const full = `${tonePrefix}${approvalNote}`;
-    setTestReply(full);
+    const full = escalatePricing
+      ? `Thanks for contacting ${businessName}. I am queuing pricing approval and holding a slot.`
+      : `Thanks for contacting ${businessName}. Shall I book your call for tomorrow?`;
+    setTestReply('playing');
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(full);
       u.rate = voiceSpeed;
       u.pitch = activeVoice.pitch;
+      u.onend = () => setTestReply(null);
+      u.onerror = () => setTestReply(null);
       window.speechSynthesis.speak(u);
     }
   };
@@ -724,11 +685,11 @@ export function AgentBuilderScreen({ businessName }: { businessName: string }) {
                   </button>
                 </div>
                 {testReply && (
-                  <div className="rounded-[10px] border border-[#2563eb]/20 bg-[#eff6ff] p-3.5 text-[13px] leading-[1.5] text-[#041e42]">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8]">
-                      {newName} ({activeVoice.name})
-                    </p>
-                    <p className="mt-1">{testReply}</p>
+                  <div className="flex items-center justify-between rounded-[10px] border border-[#2563eb]/20 bg-[#eff6ff] px-4 py-3">
+                    <span className="font-mono text-[11.5px] font-semibold text-[#1d4ed8]">
+                      ● {newName} ({activeVoice.name}) speaking…
+                    </span>
+                    <AiWaveform active bars={14} colorClass="bg-[#2563eb]" heightClass="h-4" />
                   </div>
                 )}
               </div>

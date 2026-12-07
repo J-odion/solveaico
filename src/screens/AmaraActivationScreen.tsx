@@ -8,8 +8,7 @@ type AmaraActivationScreenProps = {
   onComplete: () => void;
 };
 
-const AMARA_WELCOME_LINE =
-  'Welcome. I am Amara, your dedicated AI assistant. Think of me as your operational right hand. I handle your calls, follow-ups, and scheduling around the clock, while you stay in full control to oversee, approve, or redirect whenever it matters. Your workspace is ready.';
+const AMARA_WELCOME_LINE = 'Welcome. I am Amara. Your workspace is ready.';
 
 function pickNigerianFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
@@ -67,7 +66,7 @@ export function AmaraActivationScreen({
       setPhase('ready');
     };
 
-    const safetyTimer = window.setTimeout(markReady, 14000);
+    const safetyTimer = window.setTimeout(markReady, 7000);
 
     const speakNow = () => {
       try {

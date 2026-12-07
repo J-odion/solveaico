@@ -107,48 +107,12 @@ type VoiceChoice = {
 };
 
 const VOICE_CHOICES: VoiceChoice[] = [
-  {
-    id: 'adaeze',
-    name: 'Adaeze',
-    accent: 'Nigerian · Igbo (Warm)',
-    pitch: 1.08,
-    sample: 'Hello! I am Amara. I am excited to help you run your business effortlessly.',
-  },
-  {
-    id: 'tunde',
-    name: 'Tunde',
-    accent: 'Nigerian · Yoruba (Assured)',
-    pitch: 0.94,
-    sample: 'Good day! I am Amara, ready to handle your enquiries and bookings with confidence.',
-  },
-  {
-    id: 'amina',
-    name: 'Amina',
-    accent: 'Nigerian · Hausa (Clear)',
-    pitch: 1.06,
-    sample: 'Hi there! I am Amara. Let us build a calm, responsive workspace together.',
-  },
-  {
-    id: 'chidi',
-    name: 'Chidi',
-    accent: 'Nigerian · Pidgin (Friendly)',
-    pitch: 0.96,
-    sample: 'How far! Amara here. Make we set up your business sharp sharp.',
-  },
-  {
-    id: 'river',
-    name: 'River',
-    accent: 'American (Executive)',
-    pitch: 0.95,
-    sample: 'Hi, I am Amara. I will configure your workspace and keep you in complete control.',
-  },
-  {
-    id: 'heath',
-    name: 'Heath',
-    accent: 'British (Polished)',
-    pitch: 0.92,
-    sample: 'Good afternoon. I am Amara, your personalised Solve AI operations assistant.',
-  },
+  { id: 'adaeze', name: 'Adaeze', accent: 'Nigerian · Igbo', pitch: 1.08, sample: 'Hi, I am Amara. Ready when you are.' },
+  { id: 'tunde', name: 'Tunde', accent: 'Nigerian · Yoruba', pitch: 0.94, sample: 'Hello, I am Amara. Let us begin.' },
+  { id: 'amina', name: 'Amina', accent: 'Nigerian · Hausa', pitch: 1.06, sample: 'Hi, I am Amara. Ready to assist.' },
+  { id: 'chidi', name: 'Chidi', accent: 'Nigerian · Pidgin', pitch: 0.96, sample: 'How far! Amara here. Let us start.' },
+  { id: 'river', name: 'River', accent: 'American', pitch: 0.95, sample: 'Hi, I am Amara. Ready to set up.' },
+  { id: 'heath', name: 'Heath', accent: 'British', pitch: 0.92, sample: 'Hello, I am Amara. Let us begin.' },
 ];
 
 export function OnboardingFlow({
@@ -183,31 +147,11 @@ export function OnboardingFlow({
   const selectedVoice = VOICE_CHOICES.find((v) => v.id === selectedVoiceId) ?? VOICE_CHOICES[0];
 
   const interviewSteps = [
-    {
-      id: 'name',
-      label: 'Business Name',
-      spoken: `Hi, I am Amara, your personalised Solve AI assistant. Let’s set up your workspace together. First, what is the name of your business?`,
-    },
-    {
-      id: 'about',
-      label: 'About & Website',
-      spoken: `Lovely to meet ${profile.name || 'your team'}. Briefly tell me what your business does, and share your website if you have one.`,
-    },
-    {
-      id: 'goals',
-      label: 'Primary Focus',
-      spoken: `Got it. What would you like me to handle for you first—such as answering enquiries, qualifying leads, or booking discovery calls?`,
-    },
-    {
-      id: 'hours',
-      label: 'Operating Hours',
-      spoken: `Almost done. What are your usual operating hours so I only schedule meetings when you are available?`,
-    },
-    {
-      id: 'autonomy',
-      label: 'Autonomy Degree',
-      spoken: `Finally, choose how autonomous you want me to be. Full autonomy keeps your dashboard ultra-clean; sliding lower unlocks hybrid and manual controls whenever you need them.`,
-    },
+    { id: 'name', label: 'Business Name', spoken: 'Hi, I am Amara. What is your business name?' },
+    { id: 'about', label: 'About & Website', spoken: `Briefly, what does ${profile.name || 'your business'} do?` },
+    { id: 'goals', label: 'Primary Focus', spoken: 'What should I handle first?' },
+    { id: 'hours', label: 'Operating Hours', spoken: 'What are your operating hours?' },
+    { id: 'autonomy', label: 'Autonomy Degree', spoken: 'Set your autonomy level.' },
   ];
 
   const stopSpeech = () => {
@@ -295,12 +239,7 @@ export function OnboardingFlow({
 
   const confirmVoiceSelection = () => {
     setTellStage('voice-confirmed');
-    speakLine(
-      `That’s right! You can always change this voice anytime in your dashboard or settings. Let’s get your workspace ready.`,
-      () => {
-        // Ready to advance automatically after a short beat
-      }
-    );
+    speakLine(`That’s right. You can change this voice anytime in your dashboard or settings.`);
   };
 
   const handleAutonomySlide = (val: number) => {
@@ -324,7 +263,7 @@ export function OnboardingFlow({
     }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(
-      `Hello! This is Amara speaking for ${profile.name}. I can answer enquiries about ${profile.services} and help schedule your consultation within ${profile.hours}.`
+      `Hello, I am Amara for ${profile.name}. Ready to handle your enquiries.`
     );
     u.pitch = selectedVoice.pitch;
     u.onend = () => setPlayingGreeting(false);
@@ -456,12 +395,6 @@ export function OnboardingFlow({
               <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#93c5fd]">
                 AMARA · {selectedVoice.name.toUpperCase()}
               </p>
-              <h2 className="font-display mt-3 text-[26px] font-bold leading-[1.25] sm:text-[34px]">
-                “That’s right — you can always change this voice in the dashboard or settings.”
-              </h2>
-              <p className="mx-auto mt-3 max-w-[500px] text-[15px] text-white/80">
-                Next, I’ll introduce myself and ask a few quick questions one by one. Listen first, and each input will appear right after I speak.
-              </p>
 
               <div className="mt-8 flex justify-center">
                 <button
@@ -473,7 +406,7 @@ export function OnboardingFlow({
                   }}
                   className="inline-flex h-[48px] cursor-pointer items-center gap-2 rounded-[12px] bg-white px-7 text-[15px] font-bold text-[#041e42] shadow-lg transition-transform hover:scale-[1.03]"
                 >
-                  <span>Start voice-led setup</span>
+                  <span>Start setup</span>
                   <span>↗</span>
                 </button>
               </div>
@@ -523,15 +456,6 @@ export function OnboardingFlow({
                   <div className="mt-4 flex justify-center">
                     <AiWaveform active={isSpeaking} bars={24} colorClass="bg-[#60a5fa]" heightClass="h-6" />
                   </div>
-
-                  <motion.p
-                    key={activeQuestion.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="font-display mx-auto mt-5 max-w-[640px] text-[20px] font-semibold leading-[1.35] text-white sm:text-[24px]"
-                  >
-                    “{activeQuestion.spoken}”
-                  </motion.p>
 
                   {/* Progress Dots */}
                   <div className="mt-6 flex justify-center gap-2">
