@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
-import { AiWaveform } from '../components/AiVisualPrimitives';
+import { AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
 import { OrbitGraphic } from '../components/OrbitGraphic';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import type { BusinessSizeId, RouteScreen, ServiceFocusId } from '../types/app';
@@ -191,86 +191,89 @@ export function FindMyFitFlow({
           onBack={() => onNavigate('home')}
           onHome={() => onNavigate('home')}
         />
-        <main className="mx-auto max-w-[1280px] px-6 pb-16 pt-[28px] md:px-12" data-node-id="1:1007">
-          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-            {/* Left: Brand & Live Amara Context */}
-            <div className="flex flex-col justify-between rounded-[24px] bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1e40af] p-8 text-white shadow-[0_24px_60px_-20px_rgba(4,30,66,0.35)] lg:col-span-6 lg:p-10">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#93c5fd]">
-                  <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
-                  SOLVE AI WORKSPACE
-                </div>
-                <h1 className="font-display mt-6 text-[36px] font-bold leading-[1.12] tracking-[-0.03em] sm:text-[48px]">
-                  Pick up right where Amara left off.
-                </h1>
-                <p className="mt-4 text-[16px] leading-[1.55] text-white/80">
-                  Step back into your workspace to review pending approvals, monitor live calls and WhatsApp threads, and refine Amara’s training.
-                </p>
+        <main
+          className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1280px] items-center justify-center px-6 py-10 md:px-12 lg:px-[72px]"
+          data-node-id="1:1007"
+        >
+          <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Left Section: Brand Narrative & Live Amara Orb */}
+            <motion.div
+              initial={{ opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+              className="flex flex-col gap-6 lg:col-span-6"
+            >
+              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#2563eb]/20 bg-white/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-md">
+                <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+                  SOLVE AI · AMARA DESK
+                </span>
+                <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3" />
+              </div>
 
-                <div className="mt-8 rounded-[16px] border border-white/15 bg-white/8 p-5 backdrop-blur-xs">
-                  <div className="flex items-center gap-3.5">
-                    <div className="size-[44px] shrink-0">
-                      <OrbitGraphic maskSize="36px 36px" maskPosition="-2px -4px" />
-                    </div>
-                    <div>
-                      <p className="text-[13px] font-semibold text-white">Amara Assistant Ready</p>
-                      <p className="text-[12px] text-[#bfdbfe]">
-                        Handling inbound enquiries · Waiting on your approvals
-                      </p>
-                    </div>
+              <div>
+                <h1 className="font-display text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-[#041e42] sm:text-[50px]">
+                  Welcome back to{' '}
+                  <span className="font-editorial font-normal italic text-[#2563eb]">Amara.</span>
+                </h1>
+                <p className="mt-4 max-w-[490px] text-[16.5px] leading-[1.55] text-[#4b5e76]">
+                  Step right back into your live conversations, pending approvals, and autonomous voice workflows.
+                </p>
+              </div>
+
+              <div className="ai-glass-card flex items-center gap-5 rounded-[22px] p-5 backdrop-blur-xl">
+                <div className="size-[72px] shrink-0">
+                  <OrbitGraphic state="listening" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-bold text-[#041e42]">Amara Neural Engine</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+                      ONLINE
+                    </span>
                   </div>
-                  <div className="mt-4 grid grid-cols-1 gap-2.5 text-[13px] text-white/85 sm:grid-cols-3">
-                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
-                      <span className="font-mono text-[10px] text-[#93c5fd]">01</span>
-                      <p className="mt-0.5 font-medium">Review approvals</p>
-                    </div>
-                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
-                      <span className="font-mono text-[10px] text-[#93c5fd]">02</span>
-                      <p className="mt-0.5 font-medium">Check live calls</p>
-                    </div>
-                    <div className="rounded-[10px] bg-white/8 px-3 py-2">
-                      <span className="font-mono text-[10px] text-[#93c5fd]">03</span>
-                      <p className="mt-0.5 font-medium">Train &amp; tune</p>
-                    </div>
-                  </div>
+                  <p className="mt-1 text-[13.5px] leading-[1.45] text-[#4b5e76]">
+                    Voice calls, WhatsApp threads, and calendar bookings stay synced under your guardrails.
+                  </p>
                 </div>
               </div>
 
-              <p className="mt-8 text-[12.5px] text-white/65">
-                Protected by Solve AI workspace permissions &amp; approval guardrails.
-              </p>
-            </div>
+              <AiTelemetryStrip model="Amara-Core v2.4" latency="290ms" confidence="98.4%" guardrails="Active" />
+            </motion.div>
 
-            {/* Right: Elevated Sign-In Card */}
-            <form
-              className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#dbe4f0] bg-white/95 p-8 shadow-[0_24px_60px_-20px_rgba(4,30,66,0.12)] lg:col-span-6 lg:p-10"
+            {/* Right Section: Sign-in Card */}
+            <motion.form
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.45, delay: 0.06, ease: 'easeOut' }}
+              className="ai-glass-card flex w-full max-w-[490px] flex-col gap-6 rounded-[26px] p-8 backdrop-blur-xl sm:p-10 lg:col-span-6 lg:ml-auto"
               onSubmit={(e) => {
                 e.preventDefault();
                 onNavigate('dashboard-home');
               }}
             >
-              <div className="flex flex-col gap-5">
-                <div>
-                  <h2 className="font-display text-[28px] font-bold leading-[1.2] text-[#041e42] sm:text-[32px]">
-                    Sign in to your workspace
-                  </h2>
-                  <p className="mt-2 text-[15px] text-[#4b5e76]">
-                    Enter your workspace credentials or continue with Google.
-                  </p>
-                </div>
+              <div>
+                <h2 className="font-display text-[26px] font-bold leading-[1.15] text-[#041e42]">
+                  Sign in to workspace
+                </h2>
+                <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                  Enter your credentials to resume your Amara session.
+                </p>
+              </div>
 
-                <label className="flex flex-col gap-2">
+              <div className="flex flex-col gap-4">
+                <label className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-semibold text-[#041e42]">Work email</span>
                   <input
                     type="email"
                     required
                     value={workEmail}
                     onChange={(e) => setWorkEmail(e.target.value)}
-                    className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
+                    className="h-[48px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
                   />
                 </label>
 
-                <label className="flex flex-col gap-2">
+                <label className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
                     <button
@@ -287,12 +290,12 @@ export function FindMyFitFlow({
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-[48px] w-full rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
+                      className="h-[48px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
+                      className="absolute right-3.5 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
                     >
                       {showPassword ? 'Hide' : 'Show'}
                     </button>
@@ -305,18 +308,19 @@ export function FindMyFitFlow({
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <ActionButton type="submit" label="Sign in" arrow="↗" variant="navy" />
+                <div className="flex flex-col gap-2.5 pt-2">
+                  <ActionButton type="submit" label="Sign in to workspace" arrow="↗" variant="navy" className="w-full justify-center" />
                   <ActionButton
                     label="Continue with Google"
                     arrow="→"
                     variant="outline"
+                    className="w-full justify-center"
                     onClick={() => onNavigate('dashboard-home')}
                   />
                 </div>
               </div>
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#dbe4f0] pt-5 text-[14px]">
+              <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13.5px]">
                 <span className="text-[#4b5e76]">New to Solve AI?</span>
                 <button
                   type="button"
@@ -326,7 +330,7 @@ export function FindMyFitFlow({
                   Create workspace →
                 </button>
               </div>
-            </form>
+            </motion.form>
           </div>
         </main>
       </FlowContainer>
@@ -792,116 +796,82 @@ export function FindMyFitFlow({
         onBack={() => onNavigate('home')}
         onHome={() => onNavigate('home')}
       />
-      <main className="mx-auto max-w-[1280px] px-6 pb-16 pt-[28px] md:px-12" data-node-id="3:1799">
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-          {/* Left: Animated Live Amara Preview Studio */}
+      <main
+        className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1280px] items-center justify-center px-6 py-10 md:px-12 lg:px-[72px]"
+        data-node-id="3:1799"
+      >
+        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Section: Voice-Led Onboarding Preview & Living Orb */}
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
+            initial={{ opacity: 0, x: -18 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
-            className="relative flex flex-col justify-between overflow-hidden rounded-[26px] bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1d4ed8] p-8 text-white shadow-[0_28px_68px_-20px_rgba(4,30,66,0.45)] lg:col-span-6 lg:p-10"
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="flex flex-col gap-6 lg:col-span-6"
           >
-            {/* Ambient animated orbital glow */}
-            <motion.div
-              animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.3, 0.18] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute -right-24 -top-24 size-[320px] rounded-full bg-[#60a5fa] blur-3xl"
-            />
-            <div className="relative z-10">
-              <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 font-mono text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
-                  <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
-                  VOICE-LED ONBOARDING READY
-                </div>
-                <AiWaveform active bars={12} colorClass="bg-[#60a5fa]" heightClass="h-4" />
-              </div>
-
-              <h1 className="font-display mt-6 text-[36px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[48px]">
-                Meet Amara.
-                <span className="block text-[#93c5fd]">Built around your voice.</span>
-              </h1>
-              <p className="mt-4 text-[15.5px] leading-[1.6] text-white/80">
-                Create and verify your account, pick Amara’s voice, and let her walk you through setup step by step.
-              </p>
-
-              {/* Dynamic Live Preview Card */}
-              <motion.div
-                layout
-                className="mt-8 rounded-[18px] border border-white/15 bg-white/10 p-5 backdrop-blur-md"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5">
-                    <div className="size-[50px] shrink-0">
-                      <OrbitGraphic maskSize="40px 40px" maskPosition="-2px -4px" />
-                    </div>
-                    <div>
-                      <p className="text-[14.5px] font-semibold text-white">
-                        Amara for {ownerName.trim() || 'Your Team'}
-                      </p>
-                      <p className="font-mono text-[11.5px] text-[#bfdbfe]">
-                        {workEmail.includes('@') ? workEmail.split('@')[1] : 'workspace.solveai.co'}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#34d399]/20 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#6ee7b7]">
-                    {signupPhase === 'verify' ? 'Verifying' : 'Listening'}
-                  </span>
-                </div>
-
-                <div className="mt-4 flex flex-col gap-2 text-[12.5px] text-white/90">
-                  <div className="flex items-center justify-between rounded-[10px] bg-white/10 px-3.5 py-2.5">
-                    <span>01 · Account &amp; email verification</span>
-                    <span className="font-mono text-[11px] text-[#34d399]">
-                      {verifiedSuccess ? '✓ Done' : signupPhase === 'verify' ? 'In progress' : 'Active'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-[10px] bg-white/8 px-3.5 py-2.5">
-                    <span>02 · Choose Amara’s voice</span>
-                    <span className="font-mono text-[11px] text-[#93c5fd]">Next</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-[10px] bg-white/8 px-3.5 py-2.5">
-                    <span>03 · Voice-led setup &amp; autonomy dial</span>
-                    <span className="font-mono text-[11px] text-white/55">Guided</span>
-                  </div>
-                </div>
-              </motion.div>
+            <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#2563eb]/20 bg-white/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-md">
+              <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+              <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+                {signupPhase === 'verify' ? 'STEP 2 OF 2 · VERIFY EMAIL' : 'STEP 1 OF 2 · CREATE WORKSPACE'}
+              </span>
+              <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3" />
             </div>
 
-            <p className="relative z-10 mt-8 text-[12.5px] text-white/65">
-              Zero setup fatigue. You approve every channel and autonomy level.
-            </p>
+            <div>
+              <h1 className="font-display text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-[#041e42] sm:text-[50px]">
+                Meet <span className="font-editorial font-normal italic text-[#2563eb]">Amara,</span>
+                <span className="block">your AI operator.</span>
+              </h1>
+              <p className="mt-4 max-w-[490px] text-[16.5px] leading-[1.55] text-[#4b5e76]">
+                Create your workspace, choose Amara’s voice, and let her configure your calls, WhatsApp, and booking rules in seconds.
+              </p>
+            </div>
+
+            <div className="ai-glass-card flex items-center gap-5 rounded-[22px] p-5 backdrop-blur-xl">
+              <div className="size-[72px] shrink-0">
+                <OrbitGraphic state={signupPhase === 'verify' ? 'synthesizing' : 'listening'} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-bold text-[#041e42]">
+                  {signupPhase === 'verify' ? 'Verifying your workspace identity…' : 'Voice-first setup starts next'}
+                </p>
+                <ul className="mt-2 flex flex-col gap-1 text-[13px] text-[#4b5e76]">
+                  <li>✓ Pick from 8 natural studio voices</li>
+                  <li>✓ 1-URL instant knowledge graph or guided voice Q&amp;A</li>
+                  <li>✓ Full control over autonomy &amp; approvals</li>
+                </ul>
+              </div>
+            </div>
+
+            <AiTelemetryStrip model="Amara-Voice v2.4" latency="280ms" confidence="99.1%" guardrails="Ready" />
           </motion.div>
 
-          {/* Right: Animated 2-Step Signup & Verification Card */}
+          {/* Right Section: Create Workspace / OTP Verification Card */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut', delay: 0.08 }}
-            className="flex flex-col justify-between rounded-[26px] border border-[#dbe4f0] bg-white/95 p-8 shadow-[0_28px_68px_-20px_rgba(4,30,66,0.14)] backdrop-blur-md lg:col-span-6 lg:p-10"
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, delay: 0.06, ease: 'easeOut' }}
+            className="ai-glass-card w-full max-w-[500px] rounded-[26px] p-8 backdrop-blur-xl sm:p-10 lg:col-span-6 lg:ml-auto"
           >
             <AnimatePresence mode="wait">
               {signupPhase === 'details' ? (
                 <motion.form
                   key="signup-details"
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex h-full flex-col justify-between gap-5"
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28 }}
+                  className="flex flex-col gap-5"
                   onSubmit={(e) => {
                     e.preventDefault();
                     setSignupPhase('verify');
                   }}
                 >
                   <div>
-                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
-                      STEP 1 OF 2 · CREATE ACCOUNT
-                    </p>
-                    <h2 className="font-display mt-1.5 text-[28px] font-bold leading-[1.2] text-[#041e42] sm:text-[32px]">
-                      Create your Solve AI workspace
+                    <h2 className="font-display text-[26px] font-bold leading-[1.15] text-[#041e42]">
+                      Create your workspace
                     </h2>
-                    <p className="mt-2 text-[14.5px] text-[#4b5e76]">
-                      We’ll send a quick verification code before introducing Amara.
+                    <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                      No credit card needed. Launch your free Amara preview.
                     </p>
                   </div>
 
@@ -949,17 +919,18 @@ export function FindMyFitFlow({
                     </label>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <ActionButton type="submit" label="Continue to verification" arrow="→" variant="navy" />
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <ActionButton type="submit" label="Continue to verification" arrow="→" variant="navy" className="w-full justify-center" />
                     <ActionButton
-                      label="Google"
+                      label="Continue with Google"
                       arrow="↗"
                       variant="outline"
+                      className="w-full justify-center"
                       onClick={() => setSignupPhase('verify')}
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dbe4f0] pt-5 text-[14px]">
+                  <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13.5px]">
                     <span className="text-[#4b5e76]">Already have a workspace?</span>
                     <button
                       type="button"
@@ -973,11 +944,11 @@ export function FindMyFitFlow({
               ) : (
                 <motion.form
                   key="signup-verify"
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex h-full flex-col justify-between gap-6"
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28 }}
+                  className="flex flex-col gap-5"
                   onSubmit={(e) => {
                     e.preventDefault();
                     setVerifiedSuccess(true);
@@ -987,27 +958,16 @@ export function FindMyFitFlow({
                   }}
                 >
                   <div>
-                    <button
-                      type="button"
-                      onClick={() => setSignupPhase('details')}
-                      className="cursor-pointer text-[13px] font-semibold text-[#2563eb] hover:underline"
-                    >
-                      ← Edit details
-                    </button>
-                    <p className="mt-4 font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
-                      STEP 2 OF 2 · VERIFY ACCOUNT
-                    </p>
-                    <h2 className="font-display mt-1.5 text-[28px] font-bold leading-[1.2] text-[#041e42] sm:text-[32px]">
+                    <h2 className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">
                       Verify your email
                     </h2>
-                    <p className="mt-2 text-[14.5px] text-[#4b5e76]">
-                      We sent a 6-digit verification code to <strong className="text-[#041e42]">{workEmail}</strong>.
+                    <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                      Enter the 6-digit code sent to <strong className="text-[#041e42]">{workEmail}</strong>
                     </p>
                   </div>
 
-                  <div className="flex flex-col gap-3">
-                    <span className="text-[13px] font-semibold text-[#041e42]">6-digit verification code</span>
-                    <div className="grid grid-cols-6 gap-2.5">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="grid w-full grid-cols-6 gap-2.5">
                       {otpDigits.map((digit, idx) => (
                         <input
                           key={idx}
@@ -1029,14 +989,14 @@ export function FindMyFitFlow({
                               document.getElementById(`otp-box-${idx - 1}`)?.focus();
                             }
                           }}
-                          className="h-[56px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] text-center font-mono text-[22px] font-bold text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                          className="h-[54px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] text-center font-mono text-[22px] font-bold text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
                         />
                       ))}
                     </div>
                     <button
                       type="button"
                       onClick={() => setOtpDigits(['4', '8', '2', '9', '1', '0'])}
-                      className="w-fit cursor-pointer text-[12.5px] font-semibold text-[#2563eb] hover:underline"
+                      className="cursor-pointer text-[12.5px] font-semibold text-[#2563eb] hover:underline"
                     >
                       Auto-fill verification code (482910)
                     </button>
@@ -1046,7 +1006,7 @@ export function FindMyFitFlow({
                     <motion.div
                       initial={{ scale: 0.95, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[14px] font-semibold text-emerald-800"
+                      className="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-[14px] font-semibold text-emerald-800"
                     >
                       ✓ Account verified! Introducing Amara…
                     </motion.div>
@@ -1056,13 +1016,20 @@ export function FindMyFitFlow({
                       label="Verify & choose Amara’s voice"
                       arrow="↗"
                       variant="navy"
-                      className="w-fit"
+                      className="w-full justify-center"
                     />
                   )}
 
-                  <p className="border-t border-[#dbe4f0] pt-4 text-[13px] text-[#4b5e76]">
-                    Next: Select Amara’s voice and complete your interactive voice-led setup.
-                  </p>
+                  <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13px]">
+                    <button
+                      type="button"
+                      onClick={() => setSignupPhase('details')}
+                      className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
+                    >
+                      ← Edit details
+                    </button>
+                    <span className="text-[#4b5e76]">Voice setup next</span>
+                  </div>
                 </motion.form>
               )}
             </AnimatePresence>
