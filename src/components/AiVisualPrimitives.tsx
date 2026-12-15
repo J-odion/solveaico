@@ -92,8 +92,10 @@ export function AiTelemetryStrip({
  */
 export function AiNeuralPipeline({
   activeStage = 1,
+  compact = false,
 }: {
   activeStage?: 0 | 1 | 2 | 3;
+  compact?: boolean;
 }) {
   const nodes = [
     { id: 0, tag: 'INPUT', title: 'Voice & WhatsApp', metric: 'Live stream' },
@@ -103,31 +105,35 @@ export function AiNeuralPipeline({
   ];
 
   return (
-    <div className="relative overflow-hidden rounded-[14px] border border-white/15 bg-[#041633]/80 p-4 text-white backdrop-blur-md">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#93c5fd]">
+    <div className="relative overflow-hidden rounded-[14px] border border-white/15 bg-[#041633]/85 p-4 text-white backdrop-blur-md">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="truncate font-mono text-[10px] font-semibold uppercase tracking-wider text-[#93c5fd]">
           Live Neural Execution Graph
         </span>
-        <AiWaveform active bars={12} colorClass="bg-[#34d399]" heightClass="h-4" />
+        <AiWaveform active bars={10} colorClass="bg-[#34d399]" heightClass="h-3.5" />
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className={`grid gap-2.5 ${compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {nodes.map((node, idx) => {
           const isCurrent = idx === activeStage;
           return (
             <div
               key={node.id}
-              className={`relative rounded-[10px] border p-2.5 transition-all ${
+              className={`relative min-w-0 overflow-hidden rounded-[10px] border p-2.5 transition-all ${
                 isCurrent
                   ? 'border-[#60a5fa] bg-[#1d4ed8]/30 shadow-[0_0_20px_-4px_rgba(96,165,250,0.5)]'
                   : 'border-white/12 bg-white/5'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[9.5px] font-bold text-[#93c5fd]">{node.tag}</span>
-                {isCurrent && <span className="size-1.5 animate-ping rounded-full bg-[#34d399]" />}
+              <div className="flex items-center justify-between gap-1">
+                <span className="truncate font-mono text-[9px] font-bold tracking-wide text-[#93c5fd]">
+                  {node.tag}
+                </span>
+                {isCurrent && <span className="size-1.5 shrink-0 animate-ping rounded-full bg-[#34d399]" />}
               </div>
-              <p className="mt-1 text-[12px] font-semibold text-white">{node.title}</p>
-              <p className="mt-0.5 font-mono text-[10px] text-white/65">{node.metric}</p>
+              <p className="mt-1 truncate text-[12px] font-semibold leading-snug text-white">
+                {node.title}
+              </p>
+              <p className="mt-0.5 truncate font-mono text-[10px] text-white/70">{node.metric}</p>
             </div>
           );
         })}

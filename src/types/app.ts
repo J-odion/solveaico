@@ -1,4 +1,4 @@
-export type ThemeMode = 'Light' | 'Dark' | 'System';
+export type ThemeMode = 'Light' | 'Dark' | 'Solar' | 'System';
 
 export type RouteScreen =
   | 'home'

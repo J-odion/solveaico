@@ -603,12 +603,16 @@ export function SettingsConfigurationPage({
   onUpdateProfile,
   onToggleConnection,
   onSaved,
+  autonomyLevel,
+  onChangeAutonomy,
 }: {
   profile: BusinessProfile;
   connections: ConnectionsState;
   onUpdateProfile: (patch: Partial<BusinessProfile>) => void;
   onToggleConnection: (channel: keyof ConnectionsState) => void;
   onSaved: (msg: string) => void;
+  autonomyLevel: number;
+  onChangeAutonomy: (val: number) => void;
 }) {
   const [form, setForm] = useState({
     name: profile.name,
@@ -620,7 +624,9 @@ export function SettingsConfigurationPage({
     directionNote: profile.directionNote,
   });
 
-  const [autonomyLevel, setAutonomyLevel] = useState(50);
+  const setAutonomyLevel = (val: number) => {
+    onChangeAutonomy(val);
+  };
 
   const autonomyLabel =
     autonomyLevel <= 25

@@ -101,20 +101,22 @@ function FlowHeader({
   onHome: () => void;
 }) {
   return (
-    <header className="w-full bg-white">
-      <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-[80px]">
-        <button type="button" onClick={onHome} className="relative h-[52px] w-[142px] shrink-0 cursor-pointer">
-          <img alt="Solve AI" className="h-full w-full object-cover" src={imgOfficialSolveAiLogo} />
+    <header className="sticky top-0 z-20 w-full border-b border-[#dbe4f0]/75 bg-white/75 backdrop-blur-md">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-[80px]">
+        <button type="button" onClick={onHome} className="relative h-[44px] w-[126px] shrink-0 cursor-pointer">
+          <img alt="Solve AI" className="h-full w-full object-contain" src={imgOfficialSolveAiLogo} />
         </button>
         {centerLabel ? (
-          <p className="hidden text-[12px] font-bold tracking-wide text-[#062f65] md:block">{centerLabel}</p>
+          <p className="hidden font-mono text-[11px] font-bold tracking-wider text-[#2563eb] md:block">
+            {centerLabel}
+          </p>
         ) : (
           <span />
         )}
         <button
           type="button"
           onClick={onBack}
-          className="cursor-pointer text-[14px] font-normal text-[#062f65] hover:opacity-75"
+          className="cursor-pointer rounded-full border border-[#dbe4f0] bg-white/80 px-4 py-1.5 text-[13px] font-medium text-[#041e42] backdrop-blur-xs transition-colors hover:border-[#2563eb]/35 hover:bg-white"
         >
           {backLabel}
         </button>
@@ -125,7 +127,16 @@ function FlowHeader({
 
 function FlowContainer({ children }: { children: ReactNode }) {
   return (
-    <div className="ai-aurora ai-grid-bg relative min-h-screen w-full overflow-x-clip bg-white text-[#041e42]">
+    <div className="ai-aurora ai-grid-bg relative min-h-screen w-full overflow-x-clip bg-[#fafbfd] text-[#041e42]">
+      {/* Amara Desk ambient cobalt & indigo light washes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-24 top-16 size-[420px] rounded-full bg-[#2563eb]/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -right-20 bottom-10 size-[440px] rounded-full bg-[#4f46e5]/10 blur-3xl"
+      />
       <SubtleConnectionBackdrop />
       <div className="relative z-10">{children}</div>
     </div>
@@ -157,8 +168,10 @@ export function FindMyFitFlow({
   const [ownerName, setOwnerName] = useState('Alex Morgan');
   const [workEmail, setWorkEmail] = useState('alex@northstar.studio');
   const [password, setPassword] = useState('••••••••••••');
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [signupPhase, setSignupPhase] = useState<'details' | 'verify'>('details');
-  const [verifyCode, setVerifyCode] = useState('');
+  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [verifiedSuccess, setVerifiedSuccess] = useState(false);
 
   const [salesEmail, setSalesEmail] = useState('alex@northstar.studio');
@@ -258,15 +271,39 @@ export function FindMyFitFlow({
                 </label>
 
                 <label className="flex flex-col gap-2">
-                  <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-[48px] rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
-                  />
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
+                    <button
+                      type="button"
+                      onClick={() => setResetSent(true)}
+                      className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative flex items-center">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-[48px] w-full rounded-[10px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-colors focus:border-[#2563eb] focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
                 </label>
+
+                {resetSent && (
+                  <p className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[12.5px] font-medium text-emerald-800">
+                    ✓ Password reset link sent to {workEmail}.
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <ActionButton type="submit" label="Sign in" arrow="↗" variant="navy" />
@@ -893,13 +930,22 @@ export function FindMyFitFlow({
 
                     <label className="flex flex-col gap-1.5">
                       <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
-                      <input
-                        type="password"
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="h-[48px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
-                      />
+                      <div className="relative flex items-center">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="h-[48px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-3.5 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
+                        >
+                          {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                      </div>
                     </label>
                   </div>
 
@@ -960,21 +1006,36 @@ export function FindMyFitFlow({
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <label className="flex flex-col gap-2">
-                      <span className="text-[13px] font-semibold text-[#041e42]">Verification code</span>
-                      <input
-                        type="text"
-                        required
-                        maxLength={6}
-                        value={verifyCode}
-                        onChange={(e) => setVerifyCode(e.target.value)}
-                        placeholder="Enter 6-digit code (e.g. 482910)"
-                        className="h-[54px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 font-mono text-[20px] tracking-[0.35em] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
-                      />
-                    </label>
+                    <span className="text-[13px] font-semibold text-[#041e42]">6-digit verification code</span>
+                    <div className="grid grid-cols-6 gap-2.5">
+                      {otpDigits.map((digit, idx) => (
+                        <input
+                          key={idx}
+                          id={`otp-box-${idx}`}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          required
+                          value={digit}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, '').slice(-1);
+                            setOtpDigits((prev) => prev.map((d, i) => (i === idx ? val : d)));
+                            if (val && idx < 5) {
+                              document.getElementById(`otp-box-${idx + 1}`)?.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && !digit && idx > 0) {
+                              document.getElementById(`otp-box-${idx - 1}`)?.focus();
+                            }
+                          }}
+                          className="h-[56px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] text-center font-mono text-[22px] font-bold text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                        />
+                      ))}
+                    </div>
                     <button
                       type="button"
-                      onClick={() => setVerifyCode('482910')}
+                      onClick={() => setOtpDigits(['4', '8', '2', '9', '1', '0'])}
                       className="w-fit cursor-pointer text-[12.5px] font-semibold text-[#2563eb] hover:underline"
                     >
                       Auto-fill verification code (482910)

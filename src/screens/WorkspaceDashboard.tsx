@@ -55,8 +55,8 @@ function WorkspaceShell({
   pendingApprovalsCount,
   isCompact,
   isDark,
+  isSolar,
   autonomyLevel,
-  onChangeAutonomy,
   onToggleCompact,
   onOpenCommandPalette,
   onOpenSettingsSection,
@@ -70,6 +70,7 @@ function WorkspaceShell({
   pendingApprovalsCount: number;
   isCompact: boolean;
   isDark: boolean;
+  isSolar: boolean;
   autonomyLevel: number;
   onChangeAutonomy: (val: number) => void;
   onToggleCompact: () => void;
@@ -152,7 +153,11 @@ function WorkspaceShell({
     activeTab === 'dashboard-guide';
 
   return (
-    <div className={`relative min-h-screen w-full bg-white text-[#062f65] ${isDark ? 'theme-dark' : ''}`}>
+    <div
+      className={`relative min-h-screen w-full bg-white text-[#041e42] ${
+        isDark ? 'theme-dark' : isSolar ? 'theme-solar' : ''
+      }`}
+    >
       <SubtleConnectionBackdrop />
       <header className="sticky top-0 z-30 w-full border-b border-[#dbe4f0] bg-white/90 backdrop-blur-md">
         <div className="flex h-[68px] w-full items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -398,31 +403,24 @@ function WorkspaceShell({
                 <div className="flex items-center justify-between">
                   <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
                     <span className="inline-block size-[6px] animate-pulse rounded-full bg-emerald-400" />
-                    {autonomyLabel.toUpperCase()}
+                    {autonomyLabel.toUpperCase()} · {autonomyLevel}%
                   </p>
                   <AiWaveform active bars={8} colorClass="bg-[#60a5fa]" heightClass="h-3" />
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={autonomyLevel}
-                  onChange={(e) => onChangeAutonomy(Number(e.target.value))}
-                  aria-label="Sidebar autonomy slider"
-                  className="mt-2.5 w-full cursor-pointer accent-[#60a5fa]"
-                />
-                <div className="mt-1 flex justify-between font-mono text-[9px] text-[#bfdbfe]">
-                  <span>Manual</span>
-                  <span>Hybrid</span>
-                  <span>Auto</span>
-                </div>
                 <p className="mt-2 text-[10.5px] leading-[1.35] text-white/75">
                   {autonomyLevel >= 75
-                    ? 'Minimal sidebar active. Slide left to unlock manual menus.'
+                    ? 'Minimal sidebar active.'
                     : autonomyLevel >= 35
-                      ? 'Hybrid mode: channels & approvals unlocked.'
-                      : 'Manual mode: all studio & workspace tools visible.'}
+                      ? 'Hybrid mode: channels & decisions active.'
+                      : 'Co-Pilot mode: all tools visible.'}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenSettingsSection('configuration')}
+                  className="mt-2.5 w-full cursor-pointer rounded-[8px] border border-white/15 bg-white/10 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  Configure mode →
+                </button>
               </div>
             )}
           </div>
@@ -572,6 +570,7 @@ export function WorkspaceDashboard({
     pendingApprovalsCount,
     isCompact,
     isDark,
+    isSolar: theme === 'Solar',
     autonomyLevel,
     onChangeAutonomy: handleChangeAutonomy,
     onToggleCompact: () => setIsCompact((prev) => !prev),
@@ -610,6 +609,8 @@ export function WorkspaceDashboard({
             profile={profile}
             connections={connections}
             theme={theme}
+            autonomyLevel={autonomyLevel}
+            onChangeAutonomy={handleChangeAutonomy}
             initialSection={settingsSection}
             onChangeTheme={onChangeTheme}
             onOpenCommandPalette={() => setPaletteOpen(true)}

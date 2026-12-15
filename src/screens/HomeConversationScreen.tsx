@@ -42,13 +42,12 @@ const QUICK_PROMPTS = [
 export function HomeConversationScreen({
   businessName,
   autonomyLevel,
-  onChangeAutonomy,
   onNavigate,
   onOpenSettingsSection,
 }: {
   businessName: string;
   autonomyLevel: number;
-  onChangeAutonomy: (val: number) => void;
+  onChangeAutonomy?: (val: number) => void;
   onNavigate: (screen: RouteScreen) => void;
   onOpenSettingsSection?: (section: SettingsSectionId) => void;
 }) {
@@ -280,37 +279,25 @@ export function HomeConversationScreen({
           </div>
         </div>
 
-        {/* Bottom Autopilot Dial Control */}
+        {/* Bottom Mode Status (Configuration lives exclusively in Settings → Configuration) */}
         <div className="mt-4 hidden rounded-[14px] bg-[#041e42] p-3.5 text-white shadow-md lg:block">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#93c5fd]">
-              Autopilot Dial
+              Mode
             </span>
             <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold">
               {tier} · {autonomyLevel}%
             </span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={autonomyLevel}
-            onChange={(e) => {
-              const next = Number(e.target.value);
-              if ((autonomyLevel >= 75) !== (next >= 75)) {
-                playSonicChime('shift');
-                setDrawerOverride(null);
-              }
-              onChangeAutonomy(next);
-            }}
-            aria-label="Autopilot dial"
-            className="mt-2.5 w-full cursor-pointer accent-[#60a5fa]"
-          />
-          <div className="mt-1 flex justify-between font-mono text-[9px] text-[#bfdbfe]">
-            <span>Co-Pilot</span>
-            <span>Hybrid</span>
-            <span>Autopilot</span>
-          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenSettingsSection ? onOpenSettingsSection('configuration') : onNavigate('dashboard-settings')
+            }
+            className="mt-2.5 w-full cursor-pointer rounded-[8px] border border-white/15 bg-white/10 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20"
+          >
+            Adjust in Configuration →
+          </button>
         </div>
       </aside>
 
@@ -491,7 +478,7 @@ export function HomeConversationScreen({
             transition={{ duration: 0.28 }}
             className="flex w-full shrink-0 flex-col gap-5 border-t border-[#dbe4f0]/80 bg-white/75 p-5 backdrop-blur-md lg:w-[330px] lg:border-l lg:border-t-0"
           >
-            <AiNeuralPipeline activeStage={1} />
+            <AiNeuralPipeline activeStage={1} compact />
 
             {/* Decision Queue */}
             <div>

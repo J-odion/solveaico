@@ -333,7 +333,7 @@ export default function App() {
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = window.localStorage.getItem('solve_theme') as ThemeMode | null;
-    return saved === 'Dark' || saved === 'System' || saved === 'Light' ? saved : 'Light';
+    return saved === 'Dark' || saved === 'Solar' || saved === 'System' || saved === 'Light' ? saved : 'Light';
   });
   const [osDark, setOsDark] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -347,10 +347,12 @@ export default function App() {
   }, []);
 
   const isDark = theme === 'Dark' || (theme === 'System' && osDark);
+  const isSolar = theme === 'Solar';
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-dark', isDark);
-  }, [isDark]);
+    document.documentElement.classList.toggle('theme-solar', isSolar);
+  }, [isDark, isSolar]);
 
   const handleChangeTheme = (mode: ThemeMode) => {
     setTheme(mode);
