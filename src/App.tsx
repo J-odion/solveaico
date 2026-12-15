@@ -124,7 +124,6 @@ const VALID_SCREENS = new Set<RouteScreen>([
   'dashboard-whatsapp',
   'dashboard-sequences',
   'dashboard-contacts',
-  'dashboard-roadmap',
   'dashboard-subaccounts',
   'dashboard-agents',
   'dashboard-calendars',
@@ -457,7 +456,6 @@ export default function App() {
     screen === 'dashboard-whatsapp' ||
     screen === 'dashboard-sequences' ||
     screen === 'dashboard-contacts' ||
-    screen === 'dashboard-roadmap' ||
     screen === 'dashboard-subaccounts' ||
     screen === 'dashboard-agents' ||
     screen === 'dashboard-calendars' ||
@@ -752,7 +750,7 @@ export default function App() {
         </section>
 
         {/* One assistant, not more software + Live Interactive AI Console */}
-        <section className="relative w-full overflow-hidden bg-[#062f65]" data-node-id="1:196">
+        <section className="ai-obsidian-panel relative w-full overflow-hidden border-x-0" data-node-id="1:196">
           <motion.div
             animate={{ opacity: [0.15, 0.3, 0.15], scale: [1, 1.08, 1] }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
@@ -927,7 +925,7 @@ export default function App() {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, delay: idx * 0.12 }}
                   whileHover={{ y: -8, scale: 1.01 }}
-                  className="flex flex-col items-start gap-[18px] rounded-[14px] border border-transparent bg-[#f0f4f9] p-[28px] transition-shadow hover:border-[#dde5ef] hover:shadow-xl"
+                  className="ai-glass-card flex flex-col items-start gap-[18px] rounded-[18px] p-[28px]"
                 >
                   <motion.div
                     animate={{ y: [0, -3, 0] }}
@@ -985,7 +983,7 @@ export default function App() {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, delay: idx * 0.14 }}
                   whileHover={{ y: -6 }}
-                  className="flex flex-col items-start gap-[14px] rounded-[12px] border border-[#062f65]/10 bg-white/75 p-6 shadow-xs transition-shadow hover:shadow-md"
+                  className="ai-glass-card flex flex-col items-start gap-[14px] rounded-[16px] p-6"
                 >
                   <p className="text-[15px] font-bold text-[#062f65]">{step.num}</p>
                   <h3 className="text-[24px] font-medium text-[#062f65]">{step.title}</h3>
@@ -1045,21 +1043,22 @@ export default function App() {
         </section>
 
         {/* Conversations that feel human — Interactive Nigerian Language & Voice Preview */}
-        <section className="w-full bg-[#f0f4f9]" data-node-id="1:262">
+        <section className="ai-obsidian-panel w-full border-x-0 text-white" data-node-id="1:262">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-6 py-[54px] leading-[1.45] md:px-12 lg:flex-row lg:items-center lg:gap-[60px] lg:px-[80px]">
             <div className="w-full max-w-[560px]">
-              <p className="text-[24px] font-medium text-[#062f65] sm:text-[28px]" data-node-id="1:263">
-                Your customers. Their own language.
+              <p className="font-display text-[26px] font-bold text-white sm:text-[32px]" data-node-id="1:263">
+                Your customers. <span className="font-editorial font-normal text-[#93c5fd]">Their own language.</span>
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => toggleVoiceSample(activeLang)}
-                  className="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full bg-[#062f65] px-4 text-[12px] font-medium text-white shadow-sm transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-[40px] cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 text-[12.5px] font-semibold text-[#041e42] shadow-md transition-transform hover:scale-[1.03]"
                 >
                   <span>{isPlayingSample ? '❚❚' : '▶'}</span>
-                  <span>{isPlayingSample ? `Playing ${activeLang}…` : `Play ${activeLang} voice`}</span>
+                  <span>{isPlayingSample ? `Playing ${activeLang}…` : `Hear ${activeLang}`}</span>
                 </button>
+                <AiWaveform active={isPlayingSample} bars={12} colorClass="bg-[#60a5fa]" heightClass="h-4" />
               </div>
             </div>
             <div className="flex flex-wrap gap-2" data-node-id="1:264">
@@ -1076,8 +1075,8 @@ export default function App() {
                   }}
                   className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-all ${
                     activeLang === lang
-                      ? 'bg-[#062f65] text-white shadow-sm'
-                      : 'border border-[#dde5ef] bg-white text-[#062f65] hover:bg-[#f8fafc]'
+                      ? 'bg-[#2563eb] text-white shadow-sm'
+                      : 'border border-white/15 bg-white/10 text-white/85 hover:bg-white/20'
                   }`}
                 >
                   {lang}
@@ -1137,7 +1136,7 @@ export default function App() {
 
             <div
               key={activeCallStage.step}
-              className="grid grid-cols-1 gap-4 rounded-[16px] border border-[#dde5ef] bg-[#f0f4f9] p-6 lg:grid-cols-12"
+              className="ai-glass-card grid grid-cols-1 gap-4 rounded-[20px] p-6 lg:grid-cols-12"
             >
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -1208,7 +1207,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="rounded-[14px] border border-[#dde5ef] bg-white p-6 shadow-xs lg:col-span-6">
+              <div className="ai-glass-card rounded-[18px] p-6 lg:col-span-6">
                 <div className="flex items-center justify-between">
                   <p className="text-[12px] font-bold tracking-wider text-[#536477]">REAL-TIME REVENUE LEAKS</p>
                   <span className="rounded-full bg-[#fef2f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#991b1b]">
@@ -1238,7 +1237,7 @@ export default function App() {
             </div>
 
             {/* Compact Industry Use-Case Switcher */}
-            <div className="rounded-[14px] border border-[#062f65]/10 bg-white p-6">
+            <div className="ai-glass-card rounded-[18px] p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-bold tracking-wider text-[#536477]">TAILORED BY INDUSTRY</p>
@@ -1276,7 +1275,7 @@ export default function App() {
         </section>
 
         {/* Pricing — Find your fit */}
-        <section id="pricing" className="w-full bg-[#f0f4f9]" data-node-id="3:3859">
+        <section id="pricing" className="ai-aurora ai-grid-bg w-full border-t border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="3:3859">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-[48px] px-6 py-[96px] md:px-12 lg:flex-row lg:gap-[80px] lg:px-[80px]">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -1329,8 +1328,8 @@ export default function App() {
         {/* Compact Comparison & Executive Proof */}
         <section className="w-full bg-white" data-node-id="comparison-proof">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-[84px] md:px-12 lg:flex-row lg:items-center lg:gap-12 lg:px-[80px]">
-            <div className="w-full overflow-hidden rounded-[14px] border border-[#dde5ef] bg-white lg:w-7/12">
-              <div className="grid grid-cols-3 border-b border-[#dde5ef] bg-[#f0f4f9] px-5 py-3 text-[11px] font-bold tracking-wider text-[#536477]">
+            <div className="ai-glass-card w-full overflow-hidden rounded-[18px] lg:w-7/12">
+              <div className="grid grid-cols-3 border-b border-[#dbe4f0] bg-[#f4f7fb] px-5 py-3.5 font-mono text-[11px] font-bold tracking-wider text-[#4b5e76]">
                 <span>CAPABILITY</span>
                 <span className="text-[#062f65]">SOLVE AI (AMARA)</span>
                 <span>DIY CHATBOTS</span>
@@ -1346,7 +1345,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex w-full flex-col justify-between rounded-[14px] bg-[#062f65] p-7 text-white lg:w-5/12">
+            <div className="ai-obsidian-panel flex w-full flex-col justify-between rounded-[18px] p-7 text-white lg:w-5/12">
               <p className="text-[11px] font-bold tracking-wider text-[#60a5fa]">EXECUTIVE PROOF</p>
               <p className="mt-4 text-[20px] font-medium leading-[1.4]">
                 “Solve AI raised our booking conversion from 31% to 84% in 60 days. Inbound inquiries get answered immediately at midnight without overtime overhead.”
@@ -1541,7 +1540,7 @@ export default function App() {
       <button
         type="button"
         onClick={() => navigate('talk-to-solve')}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#dde5ef] bg-[#062f65] px-4 text-[13px] font-medium text-white shadow-xl transition-transform hover:scale-[1.03]"
+        className="fixed bottom-5 right-5 z-40 inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#60a5fa]/35 bg-gradient-to-r from-[#041e42] via-[#0a2f66] to-[#1d4ed8] px-5 text-[13px] font-semibold text-white shadow-[0_14px_32px_-8px_rgba(29,78,216,0.55)] transition-transform hover:scale-[1.04]"
       >
         <span className="size-2 animate-pulse rounded-full bg-[#cde85a]" />
         <span>Speak to Sales</span>

@@ -26,7 +26,6 @@ export type RouteScreen =
   | 'dashboard-whatsapp'
   | 'dashboard-sequences'
   | 'dashboard-contacts'
-  | 'dashboard-roadmap'
   | 'dashboard-subaccounts'
   | 'dashboard-agents'
   | 'dashboard-calendars'

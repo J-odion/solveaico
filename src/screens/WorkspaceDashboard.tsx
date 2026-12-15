@@ -24,7 +24,6 @@ import { CallHistoryScreen } from './CallHistoryScreen';
 import { WhatsAppChatsScreen } from './WhatsAppChatsScreen';
 import { CallSequencesScreen } from './CallSequencesScreen';
 import { ContactsScreen } from './ContactsScreen';
-import { RoadmapScreen } from './RoadmapScreen';
 import { SubAccountsScreen } from './SubAccountsScreen';
 import { AgentBuilderScreen } from './AgentBuilderScreen';
 import { CalendarsScreen } from './CalendarsScreen';
@@ -42,7 +41,6 @@ export type WorkspaceTab =
   | 'dashboard-whatsapp'
   | 'dashboard-sequences'
   | 'dashboard-contacts'
-  | 'dashboard-roadmap'
   | 'dashboard-subaccounts'
   | 'dashboard-agents'
   | 'dashboard-calendars'
@@ -140,7 +138,6 @@ function WorkspaceShell({
           ? [
               { id: 'dashboard-subaccounts' as WorkspaceTab, iconSrc: imgAccountsIcon, label: 'Workspaces' },
               { id: 'dashboard-billing' as WorkspaceTab, iconSrc: imgBillingIcon, label: 'Billing' },
-              { id: 'dashboard-roadmap' as WorkspaceTab, iconSrc: imgRoadmapIcon, label: 'Roadmap' },
             ]
           : []),
         { id: 'dashboard-settings', iconSrc: imgSettingsIcon, label: 'Settings' },
@@ -149,7 +146,10 @@ function WorkspaceShell({
   ];
   const navItems = navGroups.flatMap((g) => g.items);
 
-  const noContentPadding = activeTab === 'dashboard-settings' || activeTab === 'dashboard-guide';
+  const noContentPadding =
+    activeTab === 'dashboard-home' ||
+    activeTab === 'dashboard-settings' ||
+    activeTab === 'dashboard-guide';
 
   return (
     <div className={`relative min-h-screen w-full bg-white text-[#062f65] ${isDark ? 'theme-dark' : ''}`}>
@@ -660,14 +660,6 @@ export function WorkspaceDashboard({
       return (
         <WorkspaceShell activeTab="dashboard-contacts" breadcrumbLabel="Contacts" rightAction={helpButton} {...shellProps}>
           <ContactsScreen />
-        </WorkspaceShell>
-      );
-    }
-
-    if (screen === 'dashboard-roadmap') {
-      return (
-        <WorkspaceShell activeTab="dashboard-roadmap" breadcrumbLabel="Roadmap" rightAction={helpButton} {...shellProps}>
-          <RoadmapScreen />
         </WorkspaceShell>
       );
     }

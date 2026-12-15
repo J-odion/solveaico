@@ -142,7 +142,7 @@ export function CareersScreen({
             { label: 'COMPENSATION', value: 'USD + Equity' },
             { label: 'CULTURE', value: 'High-Agency Pods' },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-[12px] border border-[#dde5ef] bg-[#f0f4f9] p-4">
+            <div key={stat.label} className="ai-glass-card rounded-[14px] p-5">
               <p className="text-[10px] font-bold tracking-wider text-[#536477]">{stat.label}</p>
               <p className="mt-1 text-[15px] font-semibold text-[#062f65]">{stat.value}</p>
             </div>
@@ -175,7 +175,7 @@ export function CareersScreen({
                 desc: 'Small, senior squads with direct autonomy from protocol layer to customer experience.',
               },
             ].map((item) => (
-              <div key={item.num} className="rounded-[12px] border border-[#dde5ef] bg-white p-6">
+              <div key={item.num} className="ai-glass-card rounded-[16px] p-6">
                 <p className="text-[12px] font-bold text-[#2563eb]">{item.num}</p>
                 <h2 className="mt-2 text-[20px] font-medium text-[#062f65]">{item.title}</h2>
                 <p className="mt-2 text-[14px] leading-[1.5] text-[#536477]">{item.desc}</p>
@@ -213,7 +213,7 @@ export function CareersScreen({
             {filtered.map((role) => (
               <div
                 key={role.id}
-                className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#dde5ef] bg-white p-6 md:flex-row md:items-center"
+                className="ai-glass-card flex flex-col justify-between gap-4 rounded-[16px] p-6 md:flex-row md:items-center"
               >
                 <div className="max-w-[720px]">
                   <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#536477]">
@@ -249,7 +249,7 @@ export function CareersScreen({
         </div>
 
         {/* Open Pitch */}
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-[#2563eb] p-7">
+        <div className="ai-obsidian-panel mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[18px] p-8 text-white">
           <div>
             <h2 className="text-[24px] font-medium text-[#062f65]">Don’t see your exact role?</h2>
             <p className="mt-1 text-[14px] text-[#062f65]">
