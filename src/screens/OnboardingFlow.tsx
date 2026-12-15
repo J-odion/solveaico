@@ -5,6 +5,7 @@ import { ActionButton } from '../components/ActionButton';
 import { AiNeuralPipeline, AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
 import { OrbitGraphic } from '../components/OrbitGraphic';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
+import { playSonicChime } from '../utils/sonicChime';
 import type { BusinessProfile, RouteScreen } from '../types/app';
 
 function OnboardingShell({
@@ -129,7 +130,9 @@ export function OnboardingFlow({
   const [redirectDraft, setRedirectDraft] = useState(profile.directionNote);
 
   // Voice-led onboarding states
-  const [tellStage, setTellStage] = useState<'voice-select' | 'voice-confirmed' | 'interview'>('voice-select');
+  const [tellStage, setTellStage] = useState<'voice-select' | 'voice-confirmed' | 'magic-extract' | 'interview'>('voice-select');
+  const [magicUrl, setMagicUrl] = useState(profile.website || 'northstar.studio');
+  const [extractStep, setExtractStep] = useState(0);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>('adaeze');
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [questionIdx, setQuestionIdx] = useState(0);
@@ -240,8 +243,37 @@ export function OnboardingFlow({
   };
 
   const confirmVoiceSelection = () => {
+    playSonicChime('confirm');
     setTellStage('voice-confirmed');
     speakLine(`That’s right. You can change this voice anytime in your dashboard or settings.`);
+  };
+
+  const runMagicUrlExtraction = (rawUrl: string) => {
+    const clean = rawUrl.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    if (!clean) return;
+    stopSpeech();
+    playSonicChime('shift');
+    const inferredName = clean
+      .replace(/^@/, '')
+      .split('.')[0]
+      .replace(/[-_]/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    onUpdateProfile({
+      name: inferredName || profile.name,
+      website: clean,
+      hoursVerified: true,
+    });
+    setExtractStep(1);
+    setTellStage('magic-extract');
+    speakLine('Mapping your business now.');
+
+    window.setTimeout(() => setExtractStep(2), 750);
+    window.setTimeout(() => setExtractStep(3), 1500);
+    window.setTimeout(() => {
+      setExtractStep(4);
+      playSonicChime('confirm');
+      speakLine('Done. Confirm your blueprint.');
+    }, 2250);
   };
 
   const handleAutonomySlide = (val: number) => {
@@ -387,7 +419,7 @@ export function OnboardingFlow({
                   transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
                   className="absolute inset-0 rounded-full border-2 border-[#60a5fa]/50"
                 />
-                <OrbitGraphic maskSize="96px 96px" maskPosition="-8px -13px" />
+                <OrbitGraphic state={isSpeaking ? 'speaking' : 'listening'} />
               </div>
 
               <div className="mt-5 flex justify-center">
@@ -398,7 +430,30 @@ export function OnboardingFlow({
                 AMARA · {selectedVoice.name.toUpperCase()}
               </p>
 
-              <div className="mt-8 flex justify-center">
+              {/* 1-URL Live Knowledge Graph Fast-Track */}
+              <form
+                className="mx-auto mt-7 flex max-w-[520px] flex-col gap-2.5 rounded-[16px] border border-white/15 bg-white/10 p-4 text-left backdrop-blur-md sm:flex-row sm:items-center"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runMagicUrlExtraction(magicUrl);
+                }}
+              >
+                <input
+                  type="text"
+                  value={magicUrl}
+                  onChange={(e) => setMagicUrl(e.target.value)}
+                  placeholder="Paste website or @instagram handle…"
+                  className="h-[42px] flex-1 rounded-[10px] border border-white/15 bg-[#041633]/70 px-3.5 text-[14px] text-white placeholder-white/50 outline-none focus:border-[#60a5fa]"
+                />
+                <button
+                  type="submit"
+                  className="h-[42px] shrink-0 cursor-pointer rounded-[10px] bg-white px-4 text-[13px] font-bold text-[#041e42] shadow-md transition-transform hover:scale-[1.02]"
+                >
+                  ⚡ Auto-map URL
+                </button>
+              </form>
+
+              <div className="mt-5 flex items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -406,12 +461,80 @@ export function OnboardingFlow({
                     setQuestionIdx(0);
                     setTellStage('interview');
                   }}
-                  className="inline-flex h-[48px] cursor-pointer items-center gap-2 rounded-[12px] bg-white px-7 text-[15px] font-bold text-[#041e42] shadow-lg transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-[12px] border border-white/25 bg-white/10 px-6 text-[14px] font-semibold text-white hover:bg-white/20"
                 >
-                  <span>Start setup</span>
-                  <span>↗</span>
+                  <span>Or answer with voice</span>
+                  <span>→</span>
                 </button>
               </div>
+            </motion.div>
+          )}
+
+          {/* PHASE 2B: LIVE KNOWLEDGE GRAPH EXTRACTION */}
+          {tellStage === 'magic-extract' && (
+            <motion.div
+              key="stage-magic-extract"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.4 }}
+              className="mx-auto max-w-[820px] rounded-[26px] bg-gradient-to-br from-[#041226] via-[#07224d] to-[#1d4ed8] p-8 text-white shadow-[0_28px_64px_-20px_rgba(4,30,66,0.5)] sm:p-10"
+            >
+              <div className="flex flex-col items-center text-center">
+                <div className="size-[110px]">
+                  <OrbitGraphic state={extractStep >= 4 ? 'listening' : 'synthesizing'} />
+                </div>
+                <p className="mt-4 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#93c5fd]">
+                  LIVE KNOWLEDGE GRAPH · {magicUrl.toUpperCase()}
+                </p>
+                <h2 className="font-display mt-2 text-[26px] font-bold sm:text-[32px]">
+                  {extractStep >= 4 ? `${profile.name} mapped.` : 'Synthesizing your business…'}
+                </h2>
+              </div>
+
+              <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { id: 1, tag: 'IDENTITY', title: profile.name, desc: magicUrl },
+                  { id: 2, tag: 'SERVICES', title: 'Offerings', desc: 'Brand & Web' },
+                  { id: 3, tag: 'HOURS', title: 'Availability', desc: profile.hours },
+                  { id: 4, tag: 'GUARDRAILS', title: 'Approval Rules', desc: 'VIP & Pricing' },
+                ].map((node) => {
+                  const unlocked = extractStep >= node.id;
+                  return (
+                    <motion.div
+                      key={node.id}
+                      initial={{ opacity: 0.35, y: 8 }}
+                      animate={{ opacity: unlocked ? 1 : 0.35, y: unlocked ? 0 : 8 }}
+                      className={`rounded-[14px] border p-4 transition-all ${
+                        unlocked
+                          ? 'border-[#60a5fa] bg-white/14 shadow-[0_0_24px_-8px_rgba(96,165,250,0.6)]'
+                          : 'border-white/10 bg-white/5'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] font-bold text-[#93c5fd]">{node.tag}</span>
+                      <p className="mt-1 truncate text-[14px] font-bold text-white">{node.title}</p>
+                      <p className="mt-0.5 truncate text-[11.5px] text-white/75">{node.desc}</p>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {extractStep >= 4 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-8 flex justify-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('onboarding-verify')}
+                    className="inline-flex h-[48px] cursor-pointer items-center gap-2 rounded-[12px] bg-white px-7 text-[15px] font-bold text-[#041e42] shadow-lg transition-transform hover:scale-[1.03]"
+                  >
+                    <span>Review blueprint</span>
+                    <span>↗</span>
+                  </button>
+                </motion.div>
+              )}
             </motion.div>
           )}
 
@@ -452,7 +575,7 @@ export function OnboardingFlow({
                       transition={{ duration: isSpeaking ? 1.3 : 3, repeat: Infinity, ease: 'easeInOut' }}
                       className="absolute inset-0 rounded-full border-2 border-[#60a5fa]/60"
                     />
-                    <OrbitGraphic maskSize="86px 86px" maskPosition="-7px -11px" />
+                    <OrbitGraphic state={isSpeaking ? 'speaking' : 'listening'} />
                   </div>
 
                   <div className="mt-4 flex justify-center">

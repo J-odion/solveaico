@@ -20,7 +20,7 @@
   }
 
   body {
-    background-color: #ffffff;
+    background-color: #fafbfd;
     color: var(--solve-text);
   }
 
@@ -28,6 +28,13 @@
     font-family: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.025em;
   }
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .ai-grid-bg {

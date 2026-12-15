@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import imgMicIcon from '../assets/icon-mic.svg';
 import imgSendIcon from '../assets/icon-send.svg';
 import { AiNeuralPipeline, AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
 import { OrbitGraphic } from '../components/OrbitGraphic';
+import { playSonicChime } from '../utils/sonicChime';
 import type { RouteScreen } from '../types/app';
 import type { SettingsSectionId } from './SettingsScreen';
 
@@ -134,7 +135,8 @@ export function HomeConversationScreen({
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [activeThread.messages.length, activeThreadId]);
 
-  const tier = autonomyLevel >= 75 ? 'Autonomous' : autonomyLevel >= 35 ? 'Hybrid' : 'Manual';
+  const tier = autonomyLevel >= 75 ? 'Autopilot' : autonomyLevel >= 35 ? 'Hybrid' : 'Co-Pilot';
+  const isFullAutopilot = autonomyLevel >= 75;
 
   const createNewThread = () => {
     const id = `thread-${Date.now()}`;
@@ -248,24 +250,25 @@ export function HomeConversationScreen({
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-start gap-4">
-            <div className="hidden size-[54px] shrink-0 sm:block">
-              <OrbitGraphic maskSize="44px 44px" maskPosition="-3px -5px" />
+            <div className="hidden size-[56px] shrink-0 sm:block">
+              <OrbitGraphic state={playingVoice ? 'speaking' : isFullAutopilot ? 'listening' : 'approval'} />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 font-mono text-[10.5px] font-bold tracking-wider text-[#93c5fd]">
                 <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
-                AMARA HUB · {businessName.toUpperCase()}
+                AMARA DESK · {businessName.toUpperCase()}
               </div>
               <h1 className="font-display mt-2 text-[22px] font-bold leading-[1.2] sm:text-[28px]">
-                Amara runs your operations. You approve what matters.
+                Amara runs your operations. You hold the{' '}
+                <span className="font-editorial font-normal text-[#93c5fd]">final say.</span>
               </h1>
             </div>
           </div>
 
-          {/* Live Autonomy Dial — dynamically controls sidebar menus */}
+          {/* Live Autopilot Dial — physically morphs the canvas & sidebar */}
           <div className="w-full shrink-0 rounded-[14px] border border-white/15 bg-white/10 p-3.5 backdrop-blur-md lg:w-[310px]">
             <div className="flex items-center justify-between text-[12px]">
-              <span className="font-semibold text-white">Autonomy Degree</span>
+              <span className="font-semibold text-white">Autopilot Dial</span>
               <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#041e42]">
                 {tier} · {autonomyLevel}%
               </span>
@@ -275,19 +278,38 @@ export function HomeConversationScreen({
               min={0}
               max={100}
               value={autonomyLevel}
-              onChange={(e) => onChangeAutonomy(Number(e.target.value))}
-              aria-label="Autonomy degree"
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                if ((autonomyLevel >= 75) !== (next >= 75)) {
+                  playSonicChime('shift');
+                }
+                onChangeAutonomy(next);
+              }}
+              aria-label="Autopilot dial"
               className="mt-2.5 w-full cursor-pointer accent-[#60a5fa]"
             />
             <div className="mt-1 flex justify-between font-mono text-[10px] text-[#bfdbfe]">
-              <span>Manual (All)</span>
+              <span>Co-Pilot (All)</span>
               <span>Hybrid</span>
-              <span>Autonomous (3)</span>
+              <span>Autopilot (Calm)</span>
             </div>
           </div>
         </div>
 
-        <AiNeuralPipeline activeStage={1} />
+        <AnimatePresence initial={false}>
+          {!isFullAutopilot && (
+            <motion.div
+              key="neural-pipeline-expanded"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="overflow-hidden"
+            >
+              <AiNeuralPipeline activeStage={1} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AiTelemetryStrip dark />
@@ -296,15 +318,21 @@ export function HomeConversationScreen({
             onClick={() => onNavigate('dashboard-agents')}
             className="cursor-pointer rounded-[10px] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#041e42] shadow-xs hover:bg-[#eff6ff]"
           >
-            Agent &amp; Training Studio ↗
+            Persona Studio ↗
           </button>
         </div>
       </motion.section>
 
-      {/* Main Workspace Grid: Chat History + Console (8 cols) | Approval + Voices (4 cols) */}
+      {/* Morphing Workspace Grid: Full-width calm console in Autopilot, split with Decision Queue + Voice Studio in Hybrid/Co-Pilot */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Interactive Amara Console WITH Chat History Pane */}
-        <div className="ai-glass-card grid grid-cols-1 overflow-hidden rounded-[18px] md:grid-cols-12 xl:col-span-8">
+        <motion.div
+          layout
+          transition={{ duration: 0.35, ease: 'easeInOut' }}
+          className={`ai-glass-card grid grid-cols-1 overflow-hidden rounded-[18px] md:grid-cols-12 ${
+            isFullAutopilot ? 'xl:col-span-12' : 'xl:col-span-8'
+          }`}
+        >
           {/* Chat History Sidebar Pane */}
           <aside className="flex flex-col border-b border-[#dbe4f0] bg-[#f4f7fb]/90 p-4 md:col-span-4 md:border-b-0 md:border-r">
             <div className="flex items-center justify-between">
@@ -451,103 +479,117 @@ export function HomeConversationScreen({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Right Column: Approval Gate + Voice Studio */}
-        <div className="flex flex-col gap-5 xl:col-span-4">
-          <div className="ai-glass-card rounded-[18px] p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[16px] font-bold text-[#041e42]">Human Approval Gate</h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('dashboard-approvals')}
-                className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
-              >
-                Open queue →
-              </button>
-            </div>
-
-            {approvalResolved === 'pending' ? (
-              <div className="mt-3 rounded-[12px] border border-[#2563eb]/25 bg-[#eff6ff]/70 p-4">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="rounded-full bg-[#2563eb] px-2.5 py-0.5 font-semibold text-white">
-                    VIP Booking · 96% match
-                  </span>
-                  <span className="font-mono text-[#4b5e76]">4m ago</span>
-                </div>
-                <p className="mt-2 text-[14px] font-semibold text-[#041e42]">
-                  Tunde Adeyemi — Friday 11:00am WAT
-                </p>
-                <p className="mt-1 text-[12.5px] leading-[1.45] text-[#4b5e76]">
-                  Qualified on WhatsApp for brand + web scope. Held pending your sign-off under {tier} mode.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+        {/* Right Column: Decision Queue + Voice Studio (Revealed automatically when sliding below Autopilot) */}
+        <AnimatePresence>
+          {!isFullAutopilot && (
+            <motion.div
+              key="hybrid-controls-column"
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-col gap-5 xl:col-span-4"
+            >
+              <div className="ai-glass-card rounded-[18px] p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-[16px] font-bold text-[#041e42]">Decision Queue</h2>
                   <button
                     type="button"
-                    onClick={() => setApprovalResolved('approved')}
-                    className="cursor-pointer rounded-[8px] bg-[#041e42] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1d4ed8]"
+                    onClick={() => onNavigate('dashboard-approvals')}
+                    className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
                   >
-                    Approve &amp; Send Invite
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setApprovalResolved('manual')}
-                    className="cursor-pointer rounded-[8px] border border-[#dbe4f0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#041e42] hover:bg-[#f4f7fb]"
-                  >
-                    Take over
+                    Open queue →
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="mt-3 rounded-[12px] border border-emerald-200 bg-emerald-50/70 p-4 text-[13px] font-medium text-emerald-800">
-                ✓ {approvalResolved === 'approved' ? 'Approved — calendar invite & WhatsApp confirmation dispatched.' : 'Switched Tunde Adeyemi to manual handling.'}
-              </div>
-            )}
-          </div>
 
-          <div className="ai-glass-card rounded-[18px] p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[16px] font-bold text-[#041e42]">Voice &amp; Accent Studio</h2>
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenSettingsSection ? onOpenSettingsSection('agents') : onNavigate('dashboard-agents')
-                }
-                className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
-              >
-                Change voice ↗
-              </button>
-            </div>
-            <div className="mt-3 flex flex-col gap-2">
-              {VOICES.map((v) => {
-                const isPlaying = playingVoice === v.name;
-                return (
-                  <div
-                    key={v.name}
-                    className={`flex items-center justify-between rounded-[10px] border px-3 py-2.5 transition-all ${
-                      isPlaying ? 'border-[#2563eb] bg-[#eff6ff]' : 'border-[#dbe4f0] bg-white'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-[#041e42]">{v.name}</p>
-                      <p className="text-[11px] text-[#4b5e76]">{v.accent}</p>
+                {approvalResolved === 'pending' ? (
+                  <div className="mt-3 rounded-[12px] border border-[#2563eb]/25 bg-[#eff6ff]/70 p-4">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="rounded-full bg-[#2563eb] px-2.5 py-0.5 font-semibold text-white">
+                        VIP Booking · 96% match
+                      </span>
+                      <span className="font-mono text-[#4b5e76]">4m ago</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleVoice(v)}
-                      aria-label={`Preview ${v.name}`}
-                      className={`flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[10px] ${
-                        isPlaying ? 'bg-[#2563eb] text-white' : 'bg-[#f4f7fb] text-[#041e42]'
-                      }`}
-                    >
-                      {isPlaying ? '❚❚' : '▶'}
-                    </button>
+                    <p className="mt-2 text-[14px] font-semibold text-[#041e42]">
+                      Tunde Adeyemi — Friday 11:00am WAT
+                    </p>
+                    <p className="mt-1 text-[12.5px] leading-[1.45] text-[#4b5e76]">
+                      Qualified on WhatsApp for brand + web scope. Held pending your sign-off under {tier} mode.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playSonicChime('confirm');
+                          setApprovalResolved('approved');
+                        }}
+                        className="cursor-pointer rounded-[8px] bg-[#041e42] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1d4ed8]"
+                      >
+                        Approve &amp; Send Invite
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setApprovalResolved('manual')}
+                        className="cursor-pointer rounded-[8px] border border-[#dbe4f0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#041e42] hover:bg-[#f4f7fb]"
+                      >
+                        Take over
+                      </button>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+                ) : (
+                  <div className="mt-3 rounded-[12px] border border-emerald-200 bg-emerald-50/70 p-4 text-[13px] font-medium text-emerald-800">
+                    ✓ {approvalResolved === 'approved' ? 'Approved — calendar invite & WhatsApp confirmation dispatched.' : 'Switched Tunde Adeyemi to manual handling.'}
+                  </div>
+                )}
+              </div>
+
+              <div className="ai-glass-card rounded-[18px] p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-[16px] font-bold text-[#041e42]">Voice &amp; Accent Studio</h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenSettingsSection ? onOpenSettingsSection('agents') : onNavigate('dashboard-agents')
+                    }
+                    className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
+                  >
+                    Change voice ↗
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-col gap-2">
+                  {VOICES.map((v) => {
+                    const isPlaying = playingVoice === v.name;
+                    return (
+                      <div
+                        key={v.name}
+                        className={`flex items-center justify-between rounded-[10px] border px-3 py-2.5 transition-all ${
+                          isPlaying ? 'border-[#2563eb] bg-[#eff6ff]' : 'border-[#dbe4f0] bg-white'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold text-[#041e42]">{v.name}</p>
+                          <p className="text-[11px] text-[#4b5e76]">{v.accent}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleVoice(v)}
+                          aria-label={`Preview ${v.name}`}
+                          className={`flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[10px] ${
+                            isPlaying ? 'bg-[#2563eb] text-white' : 'bg-[#f4f7fb] text-[#041e42]'
+                          }`}
+                        >
+                          {isPlaying ? '❚❚' : '▶'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

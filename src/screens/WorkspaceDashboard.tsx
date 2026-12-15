@@ -94,14 +94,14 @@ function WorkspaceShell({
     {
       group: 'Core',
       items: [
-        { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Amara Hub' },
+        { id: 'dashboard-home', iconSrc: imgHomeIcon, label: 'Amara Desk' },
         { id: 'dashboard-analytics', iconSrc: imgDashboardIcon, label: 'Insights' },
         ...(isHybridOrMore
           ? [
               {
                 id: 'dashboard-approvals' as WorkspaceTab,
                 iconSrc: imgApprovalIcon,
-                label: 'Approvals',
+                label: 'Decision Queue',
                 badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
               },
             ]
@@ -125,8 +125,8 @@ function WorkspaceShell({
           {
             group: 'Studio',
             items: [
-              { id: 'dashboard-agents' as WorkspaceTab, iconSrc: imgAgentsIcon, label: 'Agents & Training' },
-              { id: 'dashboard-sequences' as WorkspaceTab, iconSrc: imgRoadmapIcon, label: 'Sequences' },
+              { id: 'dashboard-agents' as WorkspaceTab, iconSrc: imgAgentsIcon, label: 'Persona Studio' },
+              { id: 'dashboard-sequences' as WorkspaceTab, iconSrc: imgRoadmapIcon, label: 'Playbooks' },
               { id: 'dashboard-contacts' as WorkspaceTab, iconSrc: imgContactsIcon, label: 'Contacts' },
               { id: 'dashboard-numbers' as WorkspaceTab, iconSrc: imgCallsIcon, label: 'Numbers' },
             ],

@@ -702,7 +702,7 @@ export default function App() {
               >
                 <span className="block text-[52px] sm:text-[72px] lg:text-[100px]">Meet Amara.</span>
                 <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
-                  Your personalised
+                  Your <span className="font-editorial font-normal">personalised</span>
                 </span>
                 <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
                   assistant.
