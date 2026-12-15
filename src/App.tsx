@@ -6,6 +6,7 @@ import imgWorkflow from './assets/icon-workflow.svg';
 import imgApproval from './assets/icon-approval.svg';
 import { ActionButton } from './components/ActionButton';
 import { AiTelemetryStrip, AiWaveform } from './components/AiVisualPrimitives';
+import { FooterWordmark } from './components/FooterWordmark';
 import { HeroScene } from './components/HeroScene';
 import { LiveCallSimulatorModal } from './components/LiveCallSimulatorModal';
 import { ReviewExampleCard } from './components/ReviewExampleCard';
@@ -1567,6 +1568,9 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {/* Monumental Edge-to-Edge Bold Solve AI Wordmark */}
+        <FooterWordmark />
       </footer>
 
       {/* Floating Speak to Sales Pill */}
