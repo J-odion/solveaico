@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
+import { AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
 import { OrbitGraphic } from '../components/OrbitGraphic';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import type { BusinessProfile, RouteScreen } from '../types/app';
@@ -73,10 +74,20 @@ export function WelcomeSolveScreen({
 
         {/* Pre-configured Summary Strip */}
         <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.16 }}
+          className="mt-5 flex flex-col items-center gap-3"
+        >
+          <AiWaveform active bars={16} colorClass="bg-[#2563eb]" heightClass="h-4" />
+          <AiTelemetryStrip />
+        </motion.div>
+
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.2 }}
-          className="mt-8 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-3"
+          className="mt-7 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-3"
         >
           <div className="rounded-[14px] border border-[#dbe4f0] bg-white/90 p-4 shadow-xs backdrop-blur-xs">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">Hours &amp; Region</p>

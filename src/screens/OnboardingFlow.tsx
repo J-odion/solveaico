@@ -111,6 +111,8 @@ const VOICE_CHOICES: VoiceChoice[] = [
   { id: 'tunde', name: 'Tunde', accent: 'Nigerian · Yoruba', pitch: 0.94, sample: 'Hello, I am Amara. Let us begin.' },
   { id: 'amina', name: 'Amina', accent: 'Nigerian · Hausa', pitch: 1.06, sample: 'Hi, I am Amara. Ready to assist.' },
   { id: 'chidi', name: 'Chidi', accent: 'Nigerian · Pidgin', pitch: 0.96, sample: 'How far! Amara here. Let us start.' },
+  { id: 'zuri', name: 'Zuri', accent: 'Kenyan · Warm', pitch: 1.09, sample: 'Hello! Amara here. Let us build your workspace.' },
+  { id: 'liam', name: 'Liam', accent: 'Australian · Friendly', pitch: 0.95, sample: 'Hey there, Amara here. Ready when you are.' },
   { id: 'river', name: 'River', accent: 'American', pitch: 0.95, sample: 'Hi, I am Amara. Ready to set up.' },
   { id: 'heath', name: 'Heath', accent: 'British', pitch: 0.92, sample: 'Hello, I am Amara. Let us begin.' },
 ];

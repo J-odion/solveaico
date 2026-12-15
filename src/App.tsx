@@ -5,7 +5,7 @@ import imgConversation from './assets/icon-conversation.svg';
 import imgWorkflow from './assets/icon-workflow.svg';
 import imgApproval from './assets/icon-approval.svg';
 import { ActionButton } from './components/ActionButton';
-import { AiTelemetryStrip } from './components/AiVisualPrimitives';
+import { AiTelemetryStrip, AiWaveform } from './components/AiVisualPrimitives';
 import { HeroScene } from './components/HeroScene';
 import { ReviewExampleCard } from './components/ReviewExampleCard';
 import { SubtleConnectionBackdrop } from './components/SubtleConnectionBackdrop';
@@ -727,6 +727,19 @@ export default function App() {
                   onClick={() => scrollTo('how-it-works')}
                   data-node-id="1:182"
                 />
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => toggleVoiceSample(activeLang)}
+                  className="inline-flex h-[48px] cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#2563eb]/25 bg-[#eff6ff] px-4 text-[13.5px] font-semibold text-[#041e42] shadow-2xs transition-colors hover:border-[#2563eb]/50"
+                >
+                  <span className="flex size-[24px] items-center justify-center rounded-full bg-[#2563eb] text-[10px] text-white">
+                    {isPlayingSample ? '❚❚' : '▶'}
+                  </span>
+                  <span>{isPlayingSample ? 'Listening to Amara' : 'Hear Amara'}</span>
+                  <AiWaveform active={isPlayingSample} bars={6} colorClass="bg-[#2563eb]" heightClass="h-3.5" />
+                </motion.button>
               </div>
               <p className="text-[14px] font-normal leading-[1.45] text-[#536477]" data-node-id="1:183">
                 Find your starting plan in two questions. Then meet Amara.

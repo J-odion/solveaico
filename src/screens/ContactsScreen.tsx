@@ -14,16 +14,26 @@ type ContactItem = {
   added: string;
 };
 
+const INITIAL_CONTACTS: ContactItem[] = [
+  { id: 'C-101', name: 'Chidi Okafor', phone: '+234 803 412 8890', category: 'Brand Retainer', leadSource: 'Website', outcome: 'Qualified', added: 'Today' },
+  { id: 'C-102', name: 'Zainab Bello', phone: '+44 7700 900412', category: 'Web Redesign', leadSource: 'WhatsApp', outcome: 'Booked', added: 'Yesterday' },
+  { id: 'C-103', name: 'Tunde Adeyemi', phone: '+234 812 554 0091', category: 'VIP Enquiry', leadSource: 'Instagram', outcome: 'Follow-up', added: '2 days ago' },
+  { id: 'C-104', name: 'Kemi Adeyemi', phone: '+234 809 555 0118', category: 'Enterprise', leadSource: 'Referral', outcome: 'Active', added: '4 days ago' },
+];
+
 export function ContactsScreen() {
-  const [contacts, setContacts] = useState<ContactItem[]>([]);
+  const [contacts, setContacts] = useState<ContactItem[]>(INITIAL_CONTACTS);
   const [search, setSearch] = useState('');
+  const [outcomeFilter, setOutcomeFilter] = useState('All outcomes');
+  const [sourceFilter, setSourceFilter] = useState('All sources');
+  const [categoryFilter, setCategoryFilter] = useState('All categories');
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [timezone, setTimezone] = useState('Same as the sub-account');
+  const [timezone, setTimezone] = useState('Same as the workspace');
   const [showAddress, setShowAddress] = useState(false);
   const [address, setAddress] = useState('');
   const [leadStatus, setLeadStatus] = useState('Active');
@@ -31,11 +41,18 @@ export function ContactsScreen() {
   const [leadSource, setLeadSource] = useState('Website');
   const [selectedCsvName, setSelectedCsvName] = useState<string | null>(null);
 
-  const filtered = contacts.filter(
-    (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.phone.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = contacts.filter((c) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.phone.toLowerCase().includes(q) ||
+      c.category.toLowerCase().includes(q);
+    const matchesOutcome = outcomeFilter === 'All outcomes' || c.outcome === outcomeFilter;
+    const matchesSource = sourceFilter === 'All sources' || c.leadSource === sourceFilter;
+    const matchesCategory = categoryFilter === 'All categories' || c.category === categoryFilter;
+    return matchesSearch && matchesOutcome && matchesSource && matchesCategory;
+  });
 
   const resetAddForm = () => {
     setFirstName('');
@@ -85,15 +102,24 @@ export function ContactsScreen() {
           placeholder="Search by name, phone or ID"
           className="h-[38px] w-full rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] text-[#062f65] placeholder-[#536477] outline-none focus:border-[#062f65] sm:w-[288px]"
         />
-        {['Sub-account', 'Last 30 days', 'Outcome', 'Internal contacts', 'Next call'].map((label) => (
-          <ThemedSelect
-            key={label}
-            ariaLabel={label}
-            value={label}
-            options={[label]}
-            onChange={() => {}}
-          />
-        ))}
+        <ThemedSelect
+          ariaLabel="Outcome"
+          value={outcomeFilter}
+          options={['All outcomes', 'Active', 'Qualified', 'Booked', 'Follow-up']}
+          onChange={setOutcomeFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Lead source"
+          value={sourceFilter}
+          options={['All sources', 'Website', 'WhatsApp', 'Instagram', 'Referral', 'CSV Import']}
+          onChange={setSourceFilter}
+        />
+        <ThemedSelect
+          ariaLabel="Category"
+          value={categoryFilter}
+          options={['All categories', 'Brand Retainer', 'Web Redesign', 'VIP Enquiry', 'Enterprise', 'Inbound Lead']}
+          onChange={setCategoryFilter}
+        />
       </div>
 
       {filtered.length === 0 ? (

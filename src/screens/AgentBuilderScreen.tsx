@@ -32,6 +32,8 @@ const VOICE_PROFILES: VoiceProfile[] = [
   { id: 'tunde', name: 'Tunde', accent: 'Nigerian · Yoruba', sample: 'Hello, I am Amara. Let us schedule your call.', pitch: 0.94 },
   { id: 'amina', name: 'Amina', accent: 'Nigerian · Hausa', sample: 'Hi, I am Amara. How can I help?', pitch: 1.06 },
   { id: 'chidi', name: 'Chidi', accent: 'Nigerian · Pidgin', sample: 'How far! Amara here. Ready to assist.', pitch: 0.96 },
+  { id: 'zuri', name: 'Zuri', accent: 'Kenyan · Warm', sample: 'Hello! Amara here. Ready when you are.', pitch: 1.09 },
+  { id: 'liam', name: 'Liam', accent: 'Australian · Friendly', sample: 'Hey there, Amara here. Let us chat.', pitch: 0.95 },
   { id: 'river', name: 'River', accent: 'American', sample: 'Hi, I am Amara. Ready to assist.', pitch: 0.95 },
   { id: 'heath', name: 'Heath', accent: 'British', sample: 'Hello, I am Amara. Ready when you are.', pitch: 0.92 },
 ];

@@ -147,11 +147,11 @@ export function SettingsScreen({
       )}
 
       {/* Settings Sub-navigation */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#dde5ef] bg-white px-3 py-6 md:sticky md:top-[88px] md:h-[calc(100vh-88px)] md:w-[224px] md:overflow-y-auto md:border-b-0 md:border-r">
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#dbe4f0] bg-white/95 px-3 py-5 backdrop-blur-xs md:sticky md:top-[68px] md:h-[calc(100vh-68px)] md:w-[228px] md:overflow-y-auto md:border-b-0 md:border-r">
         <div>
-          <p className="px-2 text-[11px] font-bold tracking-wide text-[#536477]">SETTINGS</p>
+          <p className="px-2.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#2563eb]">SETTINGS</p>
 
-          <p className="mt-6 px-2 text-[12px] font-medium text-[#536477]">Account</p>
+          <p className="mt-5 px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#4b5e76]">Account</p>
           <div className="mt-2 flex flex-row gap-1 overflow-x-auto md:flex-col">
             {ACCOUNT_ITEMS.map((item) => {
               const active = section === item.id;
@@ -160,18 +160,18 @@ export function SettingsScreen({
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                  className={`flex h-[36px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
+                    active ? 'bg-[#eff6ff] font-semibold text-[#041e42]' : 'text-[#041e42] hover:bg-[#f4f7fb]'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full bg-current opacity-60" />
+                  <span className={`size-1.5 rounded-full ${active ? 'bg-[#2563eb]' : 'bg-current opacity-40'}`} />
                   <span>{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <p className="mt-6 px-2 text-[12px] font-medium text-[#536477]">Agency</p>
+          <p className="mt-6 px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#4b5e76]">Workspace &amp; AI</p>
           <div className="mt-2 flex flex-row gap-1 overflow-x-auto md:flex-col">
             {AGENCY_ITEMS.map((item) => {
               const active = section === item.id;
@@ -180,11 +180,11 @@ export function SettingsScreen({
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#eff6ff] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                  className={`flex h-[36px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
+                    active ? 'bg-[#eff6ff] font-semibold text-[#041e42]' : 'text-[#041e42] hover:bg-[#f4f7fb]'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full bg-current opacity-60" />
+                  <span className={`size-1.5 rounded-full ${active ? 'bg-[#2563eb]' : 'bg-current opacity-40'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -192,20 +192,24 @@ export function SettingsScreen({
           </div>
         </div>
 
-        <div className="mt-8 hidden border-t border-[#dde5ef] pt-4 md:block">
+        <div className="mt-8 hidden border-t border-[#dbe4f0] pt-4 md:block">
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[13px] text-[#536477] hover:bg-[#f0f4f9] hover:text-[#062f65]"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#4b5e76] hover:bg-[#f4f7fb] hover:text-[#041e42]"
           >
-            <span>↩</span>
+            <svg className="size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
             <span>Log out</span>
           </button>
         </div>
       </aside>
 
       {/* Settings Content */}
-      <div className="min-w-0 flex-1 bg-white px-6 py-7 md:px-8">
+      <div className="ai-grid-bg min-w-0 flex-1 bg-white/70 px-6 py-7 md:px-8">
         {section === 'profile' && (
           <div>
             <h1 className="text-[30px] font-medium leading-[1.3] text-[#062f65]">Profile</h1>
