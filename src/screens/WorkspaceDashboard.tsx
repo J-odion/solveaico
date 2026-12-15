@@ -66,7 +66,6 @@ function WorkspaceShell({
   pendingApprovalsCount,
   isCompact,
   isDark,
-  isSolar,
   autonomyLevel,
   onToggleCompact,
   onOpenCommandPalette,
@@ -81,7 +80,6 @@ function WorkspaceShell({
   pendingApprovalsCount: number;
   isCompact: boolean;
   isDark: boolean;
-  isSolar: boolean;
   autonomyLevel: number;
   onChangeAutonomy: (val: number) => void;
   onToggleCompact: () => void;
@@ -166,7 +164,7 @@ function WorkspaceShell({
   return (
     <div
       className={`relative min-h-screen w-full bg-white text-[#041e42] ${
-        isDark ? 'theme-dark' : isSolar ? 'theme-solar' : ''
+        isDark ? 'theme-dark' : ''
       }`}
     >
       <SubtleConnectionBackdrop />
@@ -592,7 +590,6 @@ export function WorkspaceDashboard({
     pendingApprovalsCount,
     isCompact,
     isDark,
-    isSolar: theme === 'Solar',
     autonomyLevel,
     onChangeAutonomy: handleChangeAutonomy,
     onToggleCompact: () => setIsCompact((prev) => !prev),

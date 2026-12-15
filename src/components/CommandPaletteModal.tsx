@@ -70,13 +70,6 @@ export function CommandPaletteModal({
               hint: 'Appearance',
               onRun: () => onChangeTheme('Dark'),
             },
-            {
-              id: 'theme-solar',
-              label: 'Switch theme to Solar (Warm Amber)',
-              group: 'Quick Actions' as const,
-              hint: 'Appearance',
-              onRun: () => onChangeTheme('Solar'),
-            },
           ]
         : []),
       { id: 'dashboard-home', label: 'Amara Desk', group: 'Workspace', hint: 'Talk with Amara', onRun: () => onSelect('dashboard-home') },

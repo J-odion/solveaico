@@ -12,7 +12,7 @@ import {
 import { SettingsNotificationsPage } from './SettingsNotificationsPage';
 import type { BusinessProfile, ConnectionsState, RouteScreen } from '../types/app';
 
-export type ThemeMode = 'Light' | 'Dark' | 'Solar' | 'System';
+export type ThemeMode = 'Light' | 'Dark' | 'System';
 
 export type SettingsSectionId =
   | 'profile'
@@ -367,8 +367,8 @@ export function SettingsScreen({
               <h2 className="text-[18px] font-medium text-[#062f65]">Colour theme</h2>
               <p className="mt-1 text-[13px] text-[#536477]">Choose how Solve looks on this device.</p>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {(['Light', 'Dark', 'Solar', 'System'] as const).map((mode) => {
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {(['Light', 'Dark', 'System'] as const).map((mode) => {
                   const selected = theme === mode;
                   return (
                     <button
@@ -384,32 +384,22 @@ export function SettingsScreen({
                       <div
                         className={`relative h-[124px] overflow-hidden rounded-[12px] border-2 transition-all ${
                           selected ? 'border-[#2563eb]' : 'border-[#dbe4f0]'
-                        } ${
-                          mode === 'Dark'
-                            ? 'bg-[#071120]'
-                            : mode === 'Solar'
-                              ? 'bg-[#fffbeb]'
-                              : 'bg-white'
-                        }`}
+                        } ${mode === 'Dark' ? 'bg-[#071120]' : 'bg-white'}`}
                       >
                         <div
                           className={`absolute inset-y-0 left-0 w-[56px] p-3 ${
-                            mode === 'Dark'
-                              ? 'bg-[#10213c]'
-                              : mode === 'Solar'
-                                ? 'bg-[#fef3c7]'
-                                : 'bg-[#f4f7fb]'
+                            mode === 'Dark' ? 'bg-[#10213c]' : 'bg-[#f4f7fb]'
                           }`}
                         >
-                          <div className={`h-1 w-8 rounded ${mode === 'Solar' ? 'bg-[#b45309]/50' : 'bg-[#536477]/40'}`} />
-                          <div className={`mt-3 h-1 w-7 rounded ${mode === 'Solar' ? 'bg-[#b45309]/35' : 'bg-[#536477]/30'}`} />
-                          <div className={`mt-3 h-1 w-6 rounded ${mode === 'Solar' ? 'bg-[#b45309]/35' : 'bg-[#536477]/30'}`} />
+                          <div className="h-1 w-8 rounded bg-[#536477]/40" />
+                          <div className="mt-3 h-1 w-7 rounded bg-[#536477]/30" />
+                          <div className="mt-3 h-1 w-6 rounded bg-[#536477]/30" />
                         </div>
                         <div className="ml-[56px] p-4">
-                          <div className={`h-1 w-24 rounded ${mode === 'Solar' ? 'bg-[#78350f]/45' : 'bg-[#536477]/40'}`} />
-                          <div className={`mt-2.5 h-1 w-20 rounded ${mode === 'Solar' ? 'bg-[#78350f]/25' : 'bg-[#536477]/25'}`} />
-                          <div className={`mt-2.5 h-1 w-16 rounded ${mode === 'Solar' ? 'bg-[#78350f]/25' : 'bg-[#536477]/25'}`} />
-                          <div className={`mt-7 h-4 w-12 rounded ${mode === 'Solar' ? 'bg-[#d97706]' : 'bg-[#2563eb]'}`} />
+                          <div className="h-1 w-24 rounded bg-[#536477]/40" />
+                          <div className="mt-2.5 h-1 w-20 rounded bg-[#536477]/25" />
+                          <div className="mt-2.5 h-1 w-16 rounded bg-[#536477]/25" />
+                          <div className="mt-7 h-4 w-12 rounded bg-[#2563eb]" />
                         </div>
                         {mode === 'System' && (
                           <div className="absolute inset-y-0 right-0 w-1/2 bg-[#071120] p-4">
@@ -429,9 +419,7 @@ export function SettingsScreen({
                           >
                             {selected && <span className="size-2 rounded-full bg-[#2563eb]" />}
                           </span>
-                          <span className="text-[13.5px] font-semibold text-[#041e42]">
-                            {mode === 'Solar' ? 'Solar (Yellow)' : mode}
-                          </span>
+                          <span className="text-[13.5px] font-semibold text-[#041e42]">{mode}</span>
                         </div>
                         {selected && (
                           <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#1d4ed8]">
