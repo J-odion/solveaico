@@ -104,11 +104,19 @@ export function CalendarsScreen({
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-medium leading-[1.45] text-[#062f65]">Calendars</h1>
-          <p className="mt-1 text-[14px] text-[#536477]">
-            Give every conversation a place on your calendar.
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3 py-1">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+              GOOGLE · APPLE · NATIVE SCHEDULING
+            </span>
+          </div>
+          <h1 className="font-display mt-2.5 text-[30px] font-bold tracking-tight text-[#041e42] sm:text-[34px]">
+            Calendars
+          </h1>
+          <p className="mt-1 text-[14px] text-[#4b5e76]">
+            Give every voice call and WhatsApp chat a live slot on your calendar.
           </p>
         </div>
         <ActionButton
@@ -119,13 +127,13 @@ export function CalendarsScreen({
         />
       </div>
 
-      <div className="mt-[22px] flex flex-wrap items-center gap-[12px]">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search calendars…"
-          className="h-[42px] w-full rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] text-[#062f65] placeholder-[#536477] outline-none focus:border-[#062f65] sm:w-[306px]"
+          className="h-[42px] w-full rounded-[12px] border border-[#dbe4f0] bg-white/85 px-3.5 text-[13.5px] text-[#041e42] placeholder-[#5a708c] outline-none focus:border-[#2563eb] sm:w-[306px]"
         />
         <ThemedSelect
           ariaLabel="Sub-account"
@@ -135,18 +143,18 @@ export function CalendarsScreen({
         />
       </div>
 
-      <p className="mt-[28px] text-[11px] font-bold text-[#536477]">YOUR CALENDARS</p>
+      <p className="mt-7 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5a708c]">YOUR CALENDARS</p>
 
       {filtered.length === 0 ? (
-        <div className="mt-[12px] flex min-h-[260px] flex-col items-center justify-center rounded-[12px] border border-[#dde5ef] bg-white p-8 text-center">
-          <div className="flex size-[64px] items-center justify-center rounded-full bg-[#f0f4f9]">
+        <div className="ai-glass-card mt-3 flex min-h-[260px] flex-col items-center justify-center rounded-[22px] p-8 text-center">
+          <div className="flex size-[64px] items-center justify-center rounded-2xl bg-[#2563eb]/10">
             <img alt="" className="size-[28px]" src={imgCalendarIcon} />
           </div>
-          <h2 className="mt-5 text-[20px] font-medium text-[#062f65]">
-            No calendars on any sub-account yet.
+          <h2 className="font-display mt-5 text-[20px] font-bold text-[#041e42]">
+            No calendars connected yet.
           </h2>
-          <p className="mt-2 max-w-[460px] text-[14px] text-[#536477]">
-            Add one so Amara can offer times within your approved availability.
+          <p className="mt-2 max-w-[460px] text-[14px] text-[#4b5e76]">
+            Connect Google Calendar, Apple Calendar, or a native Solve AI calendar so Amara can book slots automatically.
           </p>
           <div className="mt-5">
             <ActionButton
@@ -158,19 +166,19 @@ export function CalendarsScreen({
           </div>
         </div>
       ) : (
-        <div className="mt-[12px] grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
           {filtered.map((cal) => (
             <div
               key={cal.id}
-              className="flex items-center justify-between rounded-[12px] border border-[#dde5ef] bg-white p-5"
+              className="ai-glass-card flex items-center justify-between rounded-[20px] p-5"
             >
               <div>
-                <p className="text-[18px] font-medium text-[#062f65]">{cal.name}</p>
-                <p className="mt-1 text-[13px] text-[#536477]">
+                <p className="font-display text-[18px] font-bold text-[#041e42]">{cal.name}</p>
+                <p className="mt-1 text-[13px] text-[#4b5e76]">
                   {cal.subAccount} · {cal.availability}
                 </p>
               </div>
-              <span className="rounded-full bg-[#e8f4ed] px-3 py-1 text-[12px] font-medium text-[#26734c]">
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-bold text-emerald-700">
                 Connected
               </span>
             </div>
@@ -179,22 +187,22 @@ export function CalendarsScreen({
       )}
 
       {/* Scheduling guidance */}
-      <div className="mt-[24px] flex flex-col justify-between gap-4 rounded-[12px] bg-[#f0f4f9] p-6 sm:flex-row sm:items-center">
+      <div className="ai-obsidian-panel mt-6 flex flex-col justify-between gap-4 rounded-[22px] p-6 text-white sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
-          <img alt="" className="mt-1 size-[24px] shrink-0" src={imgCalendarIcon} />
+          <img alt="" className="mt-1 size-[24px] shrink-0 brightness-0 invert" src={imgCalendarIcon} />
           <div>
-            <p className="text-[18px] font-medium text-[#062f65]">
-              Connected calendars. Fewer back-and-forths.
+            <p className="font-display text-[18px] font-bold">
+              Connected calendars. Zero scheduling back-and-forth.
             </p>
-            <p className="mt-1 text-[14px] text-[#536477]">
-              Connect availability once. Amara handles the scheduling within your rules.
+            <p className="mt-1 text-[13.5px] text-white/75">
+              Set your availability rules once. Amara negotiates and books slots in real time during calls.
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('dashboard-settings')}
-          className="cursor-pointer shrink-0 text-[14px] font-medium text-[#062f65] hover:underline"
+          className="cursor-pointer shrink-0 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/20"
         >
           Explore setup →
         </button>

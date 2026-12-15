@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ActionButton } from '../components/ActionButton';
+import { AiWaveform } from '../components/AiVisualPrimitives';
 import { AmaraLiveWidget } from '../components/AmaraLiveWidget';
 import { ThemedSelect } from '../components/ThemedSelect';
 
@@ -94,14 +95,7 @@ export function CallSequencesScreen() {
     });
     setBatchContacts((prev) => [...prev, ...toAdd]);
     setBulkInput('');
-    if (lines.length > availableSlots) {
-      showToast(
-        'error',
-        `Added ${toAdd.length} contacts. ${lines.length - availableSlots} skipped (300 max capacity).`
-      );
-    } else {
-      showToast('success', `Added ${toAdd.length} contacts to batch campaign.`);
-    }
+    showToast('success', `Added ${toAdd.length} contacts to batch campaign.`);
   };
 
   const launchCampaign = () => {
@@ -120,233 +114,255 @@ export function CallSequencesScreen() {
         contactsCount: batchContacts.length,
         scheduleSlot: `${scheduleWindow} (${customTimeSlot})`,
         reminderChannel,
-        status: 'Running',
+        status: runSimultaneously ? 'Running' : 'Scheduled',
       },
       ...prev,
     ]);
-    showToast('success', `Batch campaign launched for ${batchContacts.length} contacts.`);
+    showToast('success', `Launched "${sequenceName}" for ${batchContacts.length} contacts.`);
   };
 
+  const capacityPct = Math.min(100, Math.round((batchContacts.length / MAX_BATCH_CONTACTS) * 100));
+
   return (
-    <div className="pb-24" data-node-id="call-sequences">
+    <div className="pb-20" data-node-id="seq:playbooks">
       {toast && (
         <div
           role="status"
-          className={`fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-[10px] border px-4 py-2.5 text-[13px] font-medium shadow-lg ${
+          className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full border px-5 py-2.5 text-[13px] font-semibold shadow-xl ${
             toast.type === 'success'
-              ? 'border-[#26734c]/30 bg-[#e8f4ed] text-[#14532d]'
-              : 'border-[#dc2626]/30 bg-[#fef2f2] text-[#991b1b]'
+              ? 'border-emerald-400/40 bg-emerald-50 text-emerald-900'
+              : 'border-rose-400/40 bg-rose-50 text-rose-900'
           }`}
         >
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>
-          <span>{toast.message}</span>
+          {toast.type === 'success' ? '✓' : '✕'} {toast.message}
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-medium leading-[1.45] text-[#062f65]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3 py-1">
+            <AiWaveform active bars={5} colorClass="bg-[#2563eb]" heightClass="h-3" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+              PLAYBOOKS · UP TO 300 CONCURRENT CONTACTS
+            </span>
+          </div>
+          <h1 className="font-display mt-2.5 text-[30px] font-bold tracking-tight text-[#041e42] sm:text-[34px]">
             Call Sequences &amp; Batch Campaigns
           </h1>
-          <p className="mt-1 text-[14px] text-[#536477]">
-            Run simultaneous call + reminder sequences per client and launch batch campaigns up to 300 contacts.
+          <p className="mt-1 text-[14px] text-[#4b5e76]">
+            Orchestrate simultaneous outbound AI calls, WhatsApp/SMS reminders, and calendar booking slots.
           </p>
         </div>
+
         <ActionButton label="Launch batch campaign" arrow="↗" variant="navy" onClick={launchCampaign} />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Sequence Builder */}
-        <div className="flex flex-col gap-5 xl:col-span-7">
-          <div className="rounded-[12px] border border-[#dde5ef] bg-white p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[18px] font-medium text-[#062f65]">1. Sequence Actions</h2>
-              <button
-                type="button"
-                onClick={() => setRunSimultaneously((v) => !v)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium ${
-                  runSimultaneously ? 'bg-[#062f65] text-white' : 'bg-[#f0f4f9] text-[#536477]'
-                }`}
-              >
-                {runSimultaneously ? 'Simultaneous + Chained: ON' : 'Sequential only'}
-              </button>
+      {/* Visual Node Connector Pipeline */}
+      <div className="ai-obsidian-panel mt-6 rounded-[24px] p-6 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#93c5fd]">
+            VISUAL EXECUTION FLOW
+          </span>
+          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+            {runSimultaneously ? 'SIMULTANEOUS DISPATCH' : 'SEQUENTIAL QUEUE'}
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 items-center gap-3 md:grid-cols-7">
+          <div className="rounded-[16px] border border-white/15 bg-white/8 p-4 md:col-span-2">
+            <span className="font-mono text-[10px] font-bold text-[#93c5fd]">NODE 01 · VOICE CALL</span>
+            <p className="mt-1 text-[14px] font-bold">{voiceAgent}</p>
+            <p className="mt-1 text-[12px] text-white/70">{batchContacts.length} / 300 contacts armed</p>
+          </div>
+          <div className="hidden text-center font-mono text-[18px] text-[#60a5fa] md:block">→</div>
+          <div className="rounded-[16px] border border-white/15 bg-white/8 p-4 md:col-span-2">
+            <span className="font-mono text-[10px] font-bold text-emerald-300">NODE 02 · REMINDER</span>
+            <p className="mt-1 text-[14px] font-bold">{reminderChannel}</p>
+            <p className="mt-1 text-[12px] text-white/70">{scheduleWindow}</p>
+          </div>
+          <div className="hidden text-center font-mono text-[18px] text-[#60a5fa] md:block">→</div>
+          <div className="rounded-[16px] border border-white/15 bg-white/8 p-4 md:col-span-1">
+            <span className="font-mono text-[10px] font-bold text-indigo-300">NODE 03</span>
+            <p className="mt-1 text-[13.5px] font-bold">Book Slot</p>
+            <p className="mt-1 text-[11.5px] text-white/70">Auto sync</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Builder Grid */}
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Sequence Steps */}
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          <div className="ai-glass-card rounded-[22px] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-[18px] font-bold text-[#041e42]">1. Outbound Voice Step</h2>
+              <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-[#041e42]">
+                <input
+                  type="checkbox"
+                  checked={runSimultaneously}
+                  onChange={(e) => setRunSimultaneously(e.target.checked)}
+                  className="accent-[#2563eb]"
+                />
+                Run simultaneously
+              </label>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-[12px] font-medium text-[#062f65]">
-                Campaign / Sequence name
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-[#041e42]">Sequence name</span>
                 <input
                   type="text"
                   value={sequenceName}
                   onChange={(e) => setSequenceName(e.target.value)}
-                  className="h-[38px] rounded-[8px] border border-[#dde5ef] px-3 text-[13px] outline-none focus:border-[#062f65]"
+                  className="h-[42px] rounded-[11px] border border-[#dbe4f0] bg-white/85 px-3.5 text-[13.5px] text-[#041e42] outline-none focus:border-[#2563eb]"
                 />
               </label>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium text-[#062f65]">Voice agent</span>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-[#041e42]">Voice &amp; Dialect</span>
                 <ThemedSelect
-                  ariaLabel="Voice agent"
                   value={voiceAgent}
-                  options={['Amara · Nigerian English', 'Adaeze · Igbo', 'Tunde · Yoruba', 'Chidi · Pidgin']}
                   onChange={setVoiceAgent}
-                  className="w-full"
-                />
-              </div>
-            </div>
-
-            {/* Step 1: Call */}
-            <div className="mt-5 rounded-[10px] border border-[#dde5ef] bg-[#f8fafc] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold text-[#062f65]">STEP 01 · VOICE CALL</span>
-                <span className="rounded-full bg-[#e8f4ed] px-2.5 py-0.5 text-[11px] font-medium text-[#26734c]">
-                  Primary action
-                </span>
-              </div>
-              <label className="mt-3 flex flex-col gap-1.5 text-[12px] font-medium text-[#062f65]">
-                Call opening script
-                <textarea
-                  rows={2}
-                  value={callScript}
-                  onChange={(e) => setCallScript(e.target.value)}
-                  className="w-full rounded-[8px] border border-[#dde5ef] bg-white p-3 text-[13px] outline-none focus:border-[#062f65]"
+                  options={[
+                    'Amara · Nigerian English',
+                    'Amara · Nigerian Pidgin',
+                    'Amara · Yoruba Warm',
+                    'Amara · Hausa Clear',
+                    'Amara · Igbo Friendly',
+                    'Amara · Global Neutral',
+                  ]}
                 />
               </label>
             </div>
 
-            {/* Step 2: Reminder Message + Time Slot */}
-            <div className="mt-4 rounded-[10px] border border-[#dde5ef] bg-[#eff6ff]/50 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12px] font-bold text-[#062f65]">STEP 02 · REMINDER MESSAGE</span>
-                <span className="text-[11px] font-medium text-[#536477]">
-                  Runs {runSimultaneously ? 'simultaneously / right after call' : 'after call'}
-                </span>
-              </div>
+            <label className="mt-4 flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-semibold text-[#041e42]">Call opening script</span>
+              <textarea
+                rows={3}
+                value={callScript}
+                onChange={(e) => setCallScript(e.target.value)}
+                className="rounded-[12px] border border-[#dbe4f0] bg-white/85 p-3.5 text-[13.5px] text-[#041e42] outline-none focus:border-[#2563eb]"
+              />
+            </label>
+          </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-medium text-[#062f65]">Channel</span>
-                  <ThemedSelect
-                    ariaLabel="Reminder channel"
-                    value={reminderChannel}
-                    options={['WhatsApp + SMS', 'WhatsApp only', 'SMS only', 'Email + WhatsApp']}
-                    onChange={setReminderChannel}
-                    className="w-full"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-medium text-[#062f65]">Schedule trigger</span>
-                  <ThemedSelect
-                    ariaLabel="Schedule trigger"
-                    value={scheduleWindow}
-                    options={[
-                      'Immediately with call',
-                      '15 mins after call',
-                      '1 hour after call',
-                      'Next day 09:00 AM',
-                    ]}
-                    onChange={setScheduleWindow}
-                    className="w-full"
-                  />
-                </div>
-                <label className="flex flex-col gap-1.5 text-[12px] font-medium text-[#062f65]">
-                  Time slot window
-                  <input
-                    type="text"
-                    value={customTimeSlot}
-                    onChange={(e) => setCustomTimeSlot(e.target.value)}
-                    placeholder="09:00 – 17:00 WAT"
-                    className="h-[38px] rounded-[8px] border border-[#dde5ef] bg-white px-3 text-[13px] outline-none focus:border-[#062f65]"
-                  />
-                </label>
-              </div>
-
-              <label className="mt-3 flex flex-col gap-1.5 text-[12px] font-medium text-[#062f65]">
-                Reminder message content / script
-                <textarea
-                  rows={3}
-                  value={reminderScript}
-                  onChange={(e) => setReminderScript(e.target.value)}
-                  className="w-full rounded-[8px] border border-[#dde5ef] bg-white p-3 text-[13px] outline-none focus:border-[#062f65]"
+          <div className="ai-glass-card rounded-[22px] p-6">
+            <h2 className="font-display text-[18px] font-bold text-[#041e42]">2. Reminder &amp; Schedule Window</h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-[#041e42]">Channel</span>
+                <ThemedSelect
+                  value={reminderChannel}
+                  onChange={setReminderChannel}
+                  options={['WhatsApp + SMS', 'WhatsApp Only', 'SMS Only', 'Email + WhatsApp']}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-[#041e42]">Trigger timing</span>
+                <ThemedSelect
+                  value={scheduleWindow}
+                  onChange={setScheduleWindow}
+                  options={['Immediately after call', '15 mins after call', '1 hour before slot', 'Next morning 09:00']}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-[#041e42]">Allowed window</span>
+                <input
+                  type="text"
+                  value={customTimeSlot}
+                  onChange={(e) => setCustomTimeSlot(e.target.value)}
+                  className="h-[42px] rounded-[11px] border border-[#dbe4f0] bg-white/85 px-3.5 text-[13.5px] text-[#041e42] outline-none focus:border-[#2563eb]"
                 />
               </label>
             </div>
+            <label className="mt-4 flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-semibold text-[#041e42]">Reminder message content</span>
+              <textarea
+                rows={3}
+                value={reminderScript}
+                onChange={(e) => setReminderScript(e.target.value)}
+                className="rounded-[12px] border border-[#dbe4f0] bg-white/85 p-3.5 text-[13.5px] text-[#041e42] outline-none focus:border-[#2563eb]"
+              />
+            </label>
           </div>
         </div>
 
-        {/* Right: Batch Contacts (300 capacity) */}
-        <div className="flex flex-col gap-5 xl:col-span-5">
-          <div className="rounded-[12px] border border-[#dde5ef] bg-white p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[18px] font-medium text-[#062f65]">2. Batch Contacts</h2>
-              <span className="rounded-full bg-[#f0f4f9] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
-                {batchContacts.length} / {MAX_BATCH_CONTACTS} capacity
+        {/* Right: 300-Contact Batch Audience */}
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="ai-glass-card rounded-[22px] p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-[18px] font-bold text-[#041e42]">3. Batch Audience</h2>
+              <span className="font-mono text-[12px] font-bold text-[#2563eb]">
+                {batchContacts.length} / {MAX_BATCH_CONTACTS}
               </span>
             </div>
-
-            <div className="mt-3 h-[6px] w-full overflow-hidden rounded-full bg-[#dde5ef]">
+            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#dbe4f0]">
               <div
-                className="h-full rounded-full bg-[#062f65] transition-all"
-                style={{ width: `${Math.min(100, Math.round((batchContacts.length / MAX_BATCH_CONTACTS) * 100))}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-[#041e42] to-[#2563eb] transition-all"
+                style={{ width: `${Math.max(4, capacityPct)}%` }}
               />
             </div>
 
-            <p className="mt-3 text-[12px] text-[#536477]">Quick-select workspace contacts:</p>
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {SAMPLE_CONTACTS.map((c) => {
-                const checked = batchContacts.some((b) => b.id === c.id);
+                const selected = batchContacts.some((b) => b.id === c.id);
                 return (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => toggleSampleContact(c)}
-                    className={`flex cursor-pointer items-center justify-between rounded-[8px] border px-3 py-2 text-left text-[12px] ${
-                      checked ? 'border-[#062f65] bg-[#f0f4f9]' : 'border-[#dde5ef] bg-white hover:bg-[#f8fafc]'
+                    className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-all ${
+                      selected
+                        ? 'bg-[#041e42] text-white'
+                        : 'border border-[#dbe4f0] bg-white/80 text-[#041e42] hover:border-[#2563eb]'
                     }`}
                   >
-                    <div>
-                      <p className="font-medium text-[#062f65]">{c.name}</p>
-                      <p className="text-[11px] text-[#536477]">
-                        {c.phone} · {c.category}
-                      </p>
-                    </div>
-                    <span className="font-bold text-[#062f65]">{checked ? '✓' : '+'}</span>
+                    {selected ? '✓ ' : '+ '}
+                    {c.name}
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-4 border-t border-[#dde5ef] pt-4">
-              <label className="flex flex-col gap-1.5 text-[12px] font-medium text-[#062f65]">
-                Paste multiple contacts for batch calls (Name, Phone per line · max 300)
-                <textarea
-                  rows={3}
-                  value={bulkInput}
-                  onChange={(e) => setBulkInput(e.target.value)}
-                  placeholder={'Ada Obi, +234 803 555 0191\nMusa Ibrahim, +234 809 555 0188'}
-                  className="w-full rounded-[8px] border border-[#dde5ef] p-2.5 text-[12px] outline-none focus:border-[#062f65]"
-                />
-              </label>
-              <div className="mt-2.5 flex justify-end">
-                <ActionButton label="Add to batch" variant="outline" onClick={addBulkContacts} />
-              </div>
-            </div>
+            <label className="mt-4 flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-semibold text-[#041e42]">Bulk paste (Name, Phone per line)</span>
+              <textarea
+                rows={3}
+                value={bulkInput}
+                onChange={(e) => setBulkInput(e.target.value)}
+                placeholder={'Ada Obi, +234 809 111 2233\nSadiq Musa, +234 803 444 5566'}
+                className="rounded-[12px] border border-[#dbe4f0] bg-white/85 p-3 font-mono text-[12px] text-[#041e42] outline-none focus:border-[#2563eb]"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={addBulkContacts}
+              className="mt-2.5 cursor-pointer rounded-[10px] border border-[#2563eb]/30 bg-[#eff6ff] px-3.5 py-2 text-[12.5px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe]"
+            >
+              + Add pasted contacts
+            </button>
           </div>
 
           {campaigns.length > 0 && (
-            <div className="rounded-[12px] border border-[#dde5ef] bg-white p-5">
-              <h3 className="text-[15px] font-semibold text-[#062f65]">Active Batch Campaigns</h3>
+            <div className="ai-glass-card rounded-[22px] p-5">
+              <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#5a708c]">
+                ACTIVE CAMPAIGNS
+              </p>
               <div className="mt-3 flex flex-col gap-2.5">
                 {campaigns.map((camp) => (
-                  <div key={camp.id} className="rounded-[8px] border border-[#dde5ef] bg-[#f8fafc] p-3 text-[12px]">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-[#062f65]">{camp.name}</span>
-                      <span className="rounded-full bg-[#e8f4ed] px-2 py-0.5 text-[10px] font-semibold text-[#26734c]">
-                        {camp.status}
-                      </span>
+                  <div
+                    key={camp.id}
+                    className="flex items-center justify-between gap-2 rounded-[14px] border border-[#dbe4f0] bg-white/80 p-3.5"
+                  >
+                    <div>
+                      <p className="text-[13.5px] font-bold text-[#041e42]">{camp.name}</p>
+                      <p className="font-mono text-[11px] text-[#5a708c]">
+                        {camp.contactsCount} contacts · {camp.reminderChannel}
+                      </p>
                     </div>
-                    <p className="mt-1 text-[#536477]">
-                      {camp.contactsCount} contacts · {camp.reminderChannel} · {camp.scheduleSlot}
-                    </p>
+                    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-emerald-700">
+                      {camp.status}
+                    </span>
                   </div>
                 ))}
               </div>

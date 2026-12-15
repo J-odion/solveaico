@@ -178,6 +178,11 @@ export function FindMyFitFlow({
   const [salesBusiness, setSalesBusiness] = useState('Northstar Studio');
   const [salesHelp, setSalesHelp] = useState('Conversations, follow-up and a tailored setup.');
   const [salesSubmitted, setSalesSubmitted] = useState(false);
+  const [currency, setCurrency] = useState<'NGN' | 'USD'>('NGN');
+
+  const fmtMonthly = (usd: number) =>
+    currency === 'NGN' ? `₦${Math.round(usd * 1580).toLocaleString()}` : `$${usd}`;
+  const fmtMinute = () => (currency === 'NGN' ? '₦585/min' : '$0.370/min');
 
   const sizeMeta = BUSINESS_SIZES.find((s) => s.id === businessSize) ?? BUSINESS_SIZES[0];
   const serviceMeta = SERVICES.find((s) => s.id === serviceFocus) ?? SERVICES[0];
@@ -436,8 +441,8 @@ export function FindMyFitFlow({
                     onSelectService(item.id);
                     onNavigate('fit-recommendation');
                   }}
-                  className={`flex min-h-[290px] cursor-pointer flex-col justify-between rounded-[16px] p-[26px] text-left transition-all hover:ring-2 hover:ring-[#062f65]/30 ${
-                    selected ? 'bg-[#f0f4f9] ring-2 ring-[#062f65]' : 'bg-[#f0f4f9]'
+                  className={`ai-glass-card flex min-h-[290px] cursor-pointer flex-col justify-between rounded-[20px] p-[26px] text-left transition-all hover:-translate-y-0.5 hover:border-[#2563eb]/50 ${
+                    selected ? 'ring-2 ring-[#2563eb]' : ''
                   }`}
                 >
                   <div>
@@ -479,36 +484,54 @@ export function FindMyFitFlow({
           </p>
 
           <div className="mt-[40px] grid grid-cols-1 gap-[28px] lg:grid-cols-12">
-            <div className="flex min-h-[360px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px] lg:col-span-4">
+            <div className="ai-glass-card flex min-h-[360px] flex-col justify-between rounded-[22px] p-[28px] lg:col-span-4">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">YOUR ANSWERS</p>
-                <p className="mt-[24px] text-[27px] font-medium leading-[1.2] text-[#062f65]">{sizeMeta.title}</p>
-                <p className="mt-[14px] text-[23px] font-medium leading-[1.2] text-[#062f65]">{serviceMeta.title}</p>
-                <p className="mt-[28px] text-[18px] font-normal leading-[1.2] text-[#546b8c]">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">YOUR ANSWERS</p>
+                <p className="font-display mt-[24px] text-[27px] font-bold leading-[1.2] text-[#041e42]">{sizeMeta.title}</p>
+                <p className="font-display mt-[14px] text-[22px] font-semibold leading-[1.2] text-[#041e42]">{serviceMeta.title}</p>
+                <p className="mt-[28px] text-[16px] font-normal leading-[1.45] text-[#4b5e76]">
                   You stay in control of service scope, usage and approvals.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('fit-size')}
-                className="mt-6 cursor-pointer text-left text-[16px] font-medium text-[#062f65] hover:underline"
+                className="mt-6 cursor-pointer text-left text-[15px] font-semibold text-[#2563eb] hover:underline"
               >
-                Change my answers  →
+                Change my answers →
               </button>
             </div>
 
-            <div className="flex min-h-[360px] flex-col justify-between rounded-[16px] bg-[#062f65] p-[32px] text-white lg:col-span-8">
+            <div className="ai-obsidian-panel flex min-h-[360px] flex-col justify-between rounded-[24px] p-[32px] text-white lg:col-span-8">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#93c5fd]">RECOMMENDED STARTING BUDGET</p>
-                <p className="mt-[18px] text-[34px] font-medium leading-[1.2]">Flexible usage</p>
-                <p className="mt-[14px] text-[36px] font-medium leading-[1.2] sm:text-[42px]">
-                  ${estimate.monthly} / month estimated
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
+                    RECOMMENDED STARTING BUDGET
+                  </p>
+                  <div className="inline-flex rounded-full border border-white/15 bg-white/10 p-1">
+                    {(['NGN', 'USD'] as const).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setCurrency(code)}
+                        className={`cursor-pointer rounded-full px-3 py-0.5 font-mono text-[11px] font-bold transition-all ${
+                          currency === code ? 'bg-[#2563eb] text-white' : 'text-white/75 hover:text-white'
+                        }`}
+                      >
+                        {code === 'NGN' ? '₦ NGN' : '$ USD'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="font-display mt-[18px] text-[30px] font-bold leading-[1.2]">Flexible usage</p>
+                <p className="font-display mt-[12px] text-[36px] font-bold leading-[1.15] sm:text-[42px]">
+                  {fmtMonthly(estimate.monthly)} / month estimated
                 </p>
-                <p className="mt-[14px] text-[19px] font-normal leading-[1.2] text-white">
-                  {estimate.minutes} call minutes × $0.370/min
+                <p className="mt-[12px] font-mono text-[16px] font-normal text-[#93c5fd]">
+                  {estimate.minutes} call minutes × {fmtMinute()}
                 </p>
-                <div className="mt-[18px] text-[16px] font-normal leading-[1.35] text-white/90">
-                  <p>An indicative usage budget, not a new subscription price.</p>
+                <div className="mt-[18px] text-[15px] font-normal leading-[1.45] text-white/85">
+                  <p>An indicative usage budget, not a rigid subscription lock-in.</p>
                   <p>Actual spend follows usage. Review terms before purchase.</p>
                 </div>
               </div>
@@ -516,7 +539,8 @@ export function FindMyFitFlow({
                 <ActionButton
                   label="Start with a free preview"
                   arrow="↗"
-                  variant="forest"
+                  variant="navy"
+                  className="!bg-[#2563eb] !text-white"
                   onClick={() => onNavigate('create-workspace')}
                 />
               </div>
@@ -569,62 +593,73 @@ export function FindMyFitFlow({
           </p>
 
           <div className="mt-[44px] grid grid-cols-1 gap-[22px] lg:grid-cols-3">
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px]">
+            <div className="ai-glass-card flex min-h-[430px] flex-col justify-between rounded-[22px] p-[28px]">
               <div>
-                <p className="text-[28px] font-medium leading-[1.2] text-[#062f65]">Free preview</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2] text-[#062f65]">$0 / month</p>
-                <p className="mt-[16px] text-[17px] font-normal text-[#062f65]">Explore before you commit.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px] text-[#062f65]">
-                  <li>✓  50 bonus minutes in the sample workspace</li>
-                  <li>✓  Meet Amara and explore setup</li>
-                  <li>✓  Review your boundaries before activation</li>
+                <p className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">Free preview</p>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2] text-[#041e42]">
+                  {fmtMonthly(0)} / month
+                </p>
+                <p className="mt-[14px] text-[16px] font-normal text-[#4b5e76]">Explore before you commit.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-[#041e42]">
+                  <li>✓ 50 bonus minutes in your workspace</li>
+                  <li>✓ Meet Amara and test voice setup</li>
+                  <li>✓ Review your guardrails before launch</li>
                 </ul>
               </div>
               <ActionButton
                 label="Start free"
                 arrow="→"
                 variant="outline"
-                className="mt-6 w-fit border-[#182c2b] bg-transparent text-[#182c2b]"
-                onClick={() => onNavigate('create-workspace')}
-              />
-            </div>
-
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#062f65] p-[28px] text-white">
-              <div>
-                <p className="text-[28px] font-medium leading-[1.2]">Flexible usage</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2]">$0.370 / minute</p>
-                <p className="mt-[16px] text-[17px] font-normal">A budget that follows your usage.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px]">
-                  <li>✓  Choose the services you need</li>
-                  <li>✓  Use the recommendation as a starting budget</li>
-                  <li>✓  Review payment and usage in Billing</li>
-                </ul>
-              </div>
-              <ActionButton
-                label="Explore with a free preview"
-                arrow="↗"
-                variant="forest"
                 className="mt-6 w-fit"
                 onClick={() => onNavigate('create-workspace')}
               />
             </div>
 
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px]">
+            <div className="ai-obsidian-panel flex min-h-[430px] flex-col justify-between rounded-[24px] p-[28px] text-white">
               <div>
-                <p className="text-[28px] font-medium leading-[1.2] text-[#062f65]">Tailored setup</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2] text-[#062f65]">Let’s talk</p>
-                <p className="mt-[16px] text-[17px] font-normal text-[#062f65]">For more complex business needs.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px] text-[#062f65]">
-                  <li>✓  Discuss your service mix and volume</li>
-                  <li>✓  Review integrations and permissions</li>
-                  <li>✓  Agree scope and pricing before purchase</li>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-[26px] font-bold leading-[1.2]">Flexible usage</p>
+                  <button
+                    type="button"
+                    onClick={() => setCurrency((c) => (c === 'NGN' ? 'USD' : 'NGN'))}
+                    className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#93c5fd] hover:bg-white/20"
+                  >
+                    {currency === 'NGN' ? '₦ NGN' : '$ USD'}
+                  </button>
+                </div>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2]">{fmtMinute()}</p>
+                <p className="mt-[14px] text-[16px] font-normal text-white/80">A budget that follows your usage.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-white/90">
+                  <li>✓ Choose the channels you need</li>
+                  <li>✓ Supports English, Pidgin, Yoruba, Hausa &amp; Igbo</li>
+                  <li>✓ Pay in NGN or USD with live minute tracking</li>
+                </ul>
+              </div>
+              <ActionButton
+                label="Explore with a free preview"
+                arrow="↗"
+                variant="navy"
+                className="mt-6 w-fit !bg-[#2563eb] !text-white"
+                onClick={() => onNavigate('create-workspace')}
+              />
+            </div>
+
+            <div className="ai-glass-card flex min-h-[430px] flex-col justify-between rounded-[22px] p-[28px]">
+              <div>
+                <p className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">Tailored setup</p>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2] text-[#041e42]">Let’s talk</p>
+                <p className="mt-[14px] text-[16px] font-normal text-[#4b5e76]">For enterprise &amp; agency teams.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-[#041e42]">
+                  <li>✓ Dedicated multi-workspace architecture</li>
+                  <li>✓ Custom CRM, ERP &amp; WhatsApp integrations</li>
+                  <li>✓ Tailored SLA and onboarding team</li>
                 </ul>
               </div>
               <ActionButton
                 label="Talk to Solve"
                 arrow="→"
                 variant="outline"
-                className="mt-6 w-fit border-[#182c2b] bg-transparent text-[#182c2b]"
+                className="mt-6 w-fit"
                 onClick={() => onNavigate('talk-to-solve')}
               />
             </div>
@@ -697,7 +732,7 @@ export function FindMyFitFlow({
               </ul>
             </motion.div>
 
-            <div className="rounded-[16px] bg-[#f0f4f9] p-[36px] lg:col-span-6">
+            <div className="ai-glass-card rounded-[24px] p-[36px] backdrop-blur-xl lg:col-span-6">
               {salesSubmitted ? (
                 <div className="flex h-full flex-col justify-between gap-6 py-6">
                   <div>

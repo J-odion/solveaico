@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import imgOfficialSolveAiLogo from './assets/solve-ai-logo.png';
 import imgConversation from './assets/icon-conversation.svg';
@@ -7,15 +7,11 @@ import imgApproval from './assets/icon-approval.svg';
 import { ActionButton } from './components/ActionButton';
 import { AiTelemetryStrip, AiWaveform } from './components/AiVisualPrimitives';
 import { HeroScene } from './components/HeroScene';
+import { LiveCallSimulatorModal } from './components/LiveCallSimulatorModal';
 import { ReviewExampleCard } from './components/ReviewExampleCard';
 import { SubtleConnectionBackdrop } from './components/SubtleConnectionBackdrop';
-import { FindMyFitFlow } from './screens/FindMyFitFlow';
-import { OnboardingFlow } from './screens/OnboardingFlow';
 import { AmaraActivationScreen } from './screens/AmaraActivationScreen';
 import { WelcomeSolveScreen } from './screens/WelcomeSolveScreen';
-import { CareersScreen } from './screens/CareersScreen';
-import { LegalScreen } from './screens/LegalScreen';
-import { WorkspaceDashboard } from './screens/WorkspaceDashboard';
 import {
   INITIAL_BUSINESS_PROFILE,
   type BusinessProfile,
@@ -25,6 +21,14 @@ import {
   type ServiceFocusId,
   type ThemeMode,
 } from './types/app';
+
+const FindMyFitFlow = lazy(() => import('./screens/FindMyFitFlow').then((m) => ({ default: m.FindMyFitFlow })));
+const OnboardingFlow = lazy(() => import('./screens/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
+const CareersScreen = lazy(() => import('./screens/CareersScreen').then((m) => ({ default: m.CareersScreen })));
+const LegalScreen = lazy(() => import('./screens/LegalScreen').then((m) => ({ default: m.LegalScreen })));
+const WorkspaceDashboard = lazy(() =>
+  import('./screens/WorkspaceDashboard').then((m) => ({ default: m.WorkspaceDashboard }))
+);
 
 const CAPABILITIES = [
   {
@@ -278,6 +282,7 @@ export default function App() {
   const [activeDemoId, setActiveDemoId] = useState(LIVE_DEMOS[0].id);
   const [activeLang, setActiveLang] = useState<string>('Nigerian Pidgin');
   const [isPlayingSample, setIsPlayingSample] = useState(false);
+  const [simCallOpen, setSimCallOpen] = useState(false);
   const [callStageIdx, setCallStageIdx] = useState(0);
   const [autoPlayCall, setAutoPlayCall] = useState(false);
   const [activeIndustryId, setActiveIndustryId] = useState(INDUSTRY_USE_CASES[0].id);
@@ -383,12 +388,26 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const routeFallback = (
+    <div className="flex min-h-screen items-center justify-center bg-[#fafbfd]">
+      <AiWaveform active bars={8} colorClass="bg-[#2563eb]" heightClass="h-6" />
+    </div>
+  );
+
   if (screen === 'careers') {
-    return <CareersScreen isDark={isDark} onNavigate={navigate} />;
+    return (
+      <Suspense fallback={routeFallback}>
+        <CareersScreen isDark={isDark} onNavigate={navigate} />
+      </Suspense>
+    );
   }
 
   if (screen === 'terms' || screen === 'privacy') {
-    return <LegalScreen mode={screen} isDark={isDark} onNavigate={navigate} />;
+    return (
+      <Suspense fallback={routeFallback}>
+        <LegalScreen mode={screen} isDark={isDark} onNavigate={navigate} />
+      </Suspense>
+    );
   }
 
   if (
@@ -401,15 +420,17 @@ export default function App() {
     screen === 'talk-to-solve'
   ) {
     return (
-      <FindMyFitFlow
-        screen={screen}
-        businessSize={businessSize}
-        serviceFocus={serviceFocus}
-        onSelectSize={setBusinessSize}
-        onSelectService={setServiceFocus}
-        onNavigate={navigate}
-        onWorkspaceCreated={() => navigate('onboarding-tell')}
-      />
+      <Suspense fallback={routeFallback}>
+        <FindMyFitFlow
+          screen={screen}
+          businessSize={businessSize}
+          serviceFocus={serviceFocus}
+          onSelectSize={setBusinessSize}
+          onSelectService={setServiceFocus}
+          onNavigate={navigate}
+          onWorkspaceCreated={() => navigate('onboarding-tell')}
+        />
+      </Suspense>
     );
   }
 
@@ -420,12 +441,14 @@ export default function App() {
     screen === 'onboarding-redirect'
   ) {
     return (
-      <OnboardingFlow
-        screen={screen}
-        profile={profile}
-        onUpdateProfile={updateProfile}
-        onNavigate={navigate}
-      />
+      <Suspense fallback={routeFallback}>
+        <OnboardingFlow
+          screen={screen}
+          profile={profile}
+          onUpdateProfile={updateProfile}
+          onNavigate={navigate}
+        />
+      </Suspense>
     );
   }
 
@@ -466,17 +489,25 @@ export default function App() {
     screen === 'dashboard-settings'
   ) {
     return (
-      <WorkspaceDashboard
-        screen={screen}
-        profile={profile}
-        connections={connections}
-        theme={theme}
-        isDark={isDark}
-        onChangeTheme={handleChangeTheme}
-        onUpdateProfile={updateProfile}
-        onToggleConnection={toggleConnection}
-        onNavigate={navigate}
-      />
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#fafbfd]">
+            <AiWaveform active bars={8} colorClass="bg-[#2563eb]" heightClass="h-6" />
+          </div>
+        }
+      >
+        <WorkspaceDashboard
+          screen={screen}
+          profile={profile}
+          connections={connections}
+          theme={theme}
+          isDark={isDark}
+          onChangeTheme={handleChangeTheme}
+          onUpdateProfile={updateProfile}
+          onToggleConnection={toggleConnection}
+          onNavigate={navigate}
+        />
+      </Suspense>
     );
   }
 
@@ -731,14 +762,14 @@ export default function App() {
                   type="button"
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => toggleVoiceSample(activeLang)}
+                  onClick={() => setSimCallOpen(true)}
                   className="inline-flex h-[48px] cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#2563eb]/25 bg-[#eff6ff] px-4 text-[13.5px] font-semibold text-[#041e42] shadow-2xs transition-colors hover:border-[#2563eb]/50"
                 >
                   <span className="flex size-[24px] items-center justify-center rounded-full bg-[#2563eb] text-[10px] text-white">
-                    {isPlayingSample ? '❚❚' : '▶'}
+                    ▶
                   </span>
-                  <span>{isPlayingSample ? 'Listening to Amara' : 'Hear Amara'}</span>
-                  <AiWaveform active={isPlayingSample} bars={6} colorClass="bg-[#2563eb]" heightClass="h-3.5" />
+                  <span>Simulate Live Call</span>
+                  <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3.5" />
                 </motion.button>
               </div>
               <p className="text-[14px] font-normal leading-[1.45] text-[#536477]" data-node-id="1:183">
@@ -1547,6 +1578,12 @@ export default function App() {
         <span className="size-2 animate-pulse rounded-full bg-[#cde85a]" />
         <span>Speak to Sales</span>
       </button>
+
+      <LiveCallSimulatorModal
+        open={simCallOpen}
+        onClose={() => setSimCallOpen(false)}
+        onViewCallHistory={() => navigate('dashboard-calls')}
+      />
     </div>
   );
 }

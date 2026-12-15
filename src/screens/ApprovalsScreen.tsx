@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import imgApprovalSmall from '../assets/icon-approval-small.svg';
 import { ActionButton } from '../components/ActionButton';
+import { OrbitGraphic } from '../components/OrbitGraphic';
 import type { RouteScreen } from '../types/app';
 
 type ActionCategory = 'all' | 'approvals' | 'escalated' | 'follow-ups';
@@ -9,6 +11,7 @@ type ActionQueueItem = {
   id: string;
   category: Exclude<ActionCategory, 'all'>;
   tag: string;
+  policyRule: string;
   title: string;
   contact: string;
   summary: string;
@@ -30,6 +33,7 @@ const EXTRA_ACTIONS: ActionQueueItem[] = [
     id: 'esc-1',
     category: 'escalated',
     tag: 'Escalated communication',
+    policyRule: 'Policy · Custom SLA Gate',
     title: 'Billing & enterprise SLA question escalated by Amara',
     contact: 'Kemi Adeyemi · +234 809 555 0118',
     summary: 'Lead asked for custom SLA terms and multi-seat agency pricing during an inbound call.',
@@ -40,6 +44,7 @@ const EXTRA_ACTIONS: ActionQueueItem[] = [
     id: 'fu-1',
     category: 'follow-ups',
     tag: 'Human follow-up requested',
+    policyRule: 'Policy · Technical Handoff',
     title: 'Callback requested with a human sales manager',
     contact: 'David Okafor · +234 803 555 0174',
     summary: 'Asked for a human specialist to review CRM integration before signing up.',
@@ -50,9 +55,10 @@ const EXTRA_ACTIONS: ActionQueueItem[] = [
     id: 'fu-2',
     category: 'follow-ups',
     tag: 'Human follow-up requested',
+    policyRule: 'Policy · Onboarding Sign-off',
     title: 'WhatsApp thread paused for manager confirmation',
     contact: 'Zainab Bello · +44 7700 900412',
-    summary: 'Confirmed Tuesday 14:00 consultation, waiting on custom onboarding checklist.',
+    summary: 'Confirmed Thursday 14:00 consultation, waiting on custom onboarding checklist.',
     time: '1 hr ago',
     resolved: false,
   },
@@ -92,52 +98,54 @@ export function ApprovalsScreen({
   const showApprovalCard = filter === 'all' || filter === 'approvals';
 
   return (
-    <div data-node-id="1:1177">
+    <div className="pb-16" data-node-id="1:1177">
       {toast && (
         <div
           role="status"
-          className="fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-[10px] border border-[#26734c]/30 bg-[#e8f4ed] px-4 py-2.5 text-[13px] font-medium text-[#14532d] shadow-lg"
+          className="fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full border border-emerald-400/40 bg-emerald-50 px-5 py-2.5 text-[13px] font-semibold text-emerald-900 shadow-xl"
         >
           ✓ {toast}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#536477]">
-        <p className="font-medium uppercase whitespace-pre-wrap">{`${businessName}  /  ACTIONS`}</p>
-        <p>{totalOpen} items needing attention</p>
-      </div>
-
-      <div className="mt-[18px] flex flex-wrap items-end justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-medium leading-[1.35] text-[#062f65] sm:text-[34px]">
-            Actions
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3 py-1">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+              {businessName} · GUARDRAIL DECISION QUEUE
+            </span>
+          </div>
+          <h1 className="font-display mt-2.5 text-[30px] font-bold tracking-tight text-[#041e42] sm:text-[34px]">
+            Decision Queue
           </h1>
-          <p className="mt-1 text-[14px] text-[#536477]">
-            Approvals waiting attention, escalated communications, and human follow-ups requested.
+          <p className="mt-1 text-[14px] text-[#4b5e76]">
+            {totalOpen} item{totalOpen === 1 ? '' : 's'} paused by your autonomy guardrails for human review.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {[
             { id: 'all', label: `All (${totalOpen})` },
-            { id: 'approvals', label: `Approvals waiting (${approvalPending ? 1 : 0})` },
+            { id: 'approvals', label: `Approvals (${approvalPending ? 1 : 0})` },
             {
               id: 'escalated',
-              label: `Escalated comms (${queueItems.filter((i) => i.category === 'escalated' && !i.resolved).length})`,
+              label: `Escalated (${queueItems.filter((i) => i.category === 'escalated' && !i.resolved).length})`,
             },
             {
               id: 'follow-ups',
-              label: `Human follow-ups (${queueItems.filter((i) => i.category === 'follow-ups' && !i.resolved).length})`,
+              label: `Follow-ups (${queueItems.filter((i) => i.category === 'follow-ups' && !i.resolved).length})`,
             },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id as ActionCategory)}
-              className={`cursor-pointer rounded-[8px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-all ${
                 filter === tab.id
-                  ? 'bg-[#062f65] text-white'
-                  : 'border border-[#dde5ef] bg-white text-[#062f65] hover:bg-[#f0f4f9]'
+                  ? 'bg-[#041e42] text-white shadow-sm'
+                  : 'ai-glass-card text-[#041e42] hover:border-[#2563eb]/40'
               }`}
             >
               {tab.label}
@@ -146,69 +154,76 @@ export function ApprovalsScreen({
         </div>
       </div>
 
-      {/* Approval Waiting Attention */}
+      {/* Primary Guardrail Approval */}
       {showApprovalCard && (
-        <div className="mt-[24px]">
+        <div className="mt-6">
           {approvalStatus === 'approved' ? (
-            <div className="rounded-[12px] border border-[#d9e2ee] bg-[#f0f4f9] p-[24px]">
-              <p className="text-[11px] font-bold text-[#062f65]">APPROVAL COMPLETED · SENT</p>
-              <h2 className="mt-1.5 text-[20px] font-medium text-[#062f65]">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="ai-glass-card rounded-[22px] p-6"
+            >
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[10.5px] font-bold uppercase text-emerald-700">
+                ✓ APPROVAL COMPLETED · DISPATCHED
+              </span>
+              <h2 className="font-display mt-3 text-[22px] font-bold text-[#041e42]">
                 15% annual-plan discount approved for Arc Studio
               </h2>
-              <p className="mt-1 text-[14px] text-[#536477]">
-                Amara has sent the approved proposal and updated your CRM.
+              <p className="mt-1 text-[14px] text-[#4b5e76]">
+                Amara has sent the approved proposal and updated your CRM automatically.
               </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <ActionButton
-                  label="Back to overview"
-                  arrow="→"
-                  variant="navy"
-                  onClick={() => onNavigate('dashboard-home')}
-                />
-                <ActionButton
-                  label="Replay sample approval"
-                  arrow="→"
-                  variant="outline"
-                  onClick={onReset}
-                />
+              <div className="mt-5 flex flex-wrap gap-3">
+                <ActionButton label="Back to Amara Desk" arrow="→" variant="navy" onClick={() => onNavigate('dashboard-home')} />
+                <ActionButton label="Replay sample approval" arrow="→" variant="outline" onClick={onReset} />
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 gap-[24px] lg:grid-cols-12">
-              <div className="flex flex-col gap-[16px] lg:col-span-4">
-                <div className="flex flex-col gap-[14px] rounded-[12px] border border-[#d9e2ee] bg-[#f0f4f9] p-[22px]">
-                  <div className="flex items-center gap-[12px]">
-                    <div className="relative size-[26px] shrink-0">
-                      <img alt="" className="size-full" src={imgApprovalSmall} />
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="ai-obsidian-panel flex flex-col justify-between rounded-[22px] p-6 text-white lg:col-span-4">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 shrink-0">
+                      <OrbitGraphic state="approval" />
                     </div>
-                    <p className="text-[12px] font-medium text-[#062f65]">Approval waiting</p>
+                    <div>
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        POLICY GATE TRIGGERED
+                      </p>
+                      <p className="text-[12.5px] text-white/80">Rule: Discount &gt; 10%</p>
+                    </div>
                   </div>
-                  <p className="text-[22px] font-medium leading-[1.35] text-[#062f65]">Arc Studio</p>
-                  <p className="text-[14px] text-[#536477]">15% annual discount · Outreach agent</p>
-                  <p className="text-[12px] text-[#715000]">
-                    {approvalStatus === 'hold' ? '● Kept on hold' : '● Paused before sending'}
-                  </p>
+                  <p className="font-display mt-5 text-[24px] font-bold">Arc Studio</p>
+                  <p className="mt-1 text-[13.5px] text-white/75">15% annual discount · Outreach agent</p>
+                </div>
+                <div className="mt-6 flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1.5 text-[12px] font-semibold text-amber-200">
+                  <img alt="" className="size-4 brightness-0 invert" src={imgApprovalSmall} />
+                  <span>{approvalStatus === 'hold' ? 'Kept on hold' : 'Paused before sending'}</span>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-[18px] rounded-[12px] border border-[#d9e2ee] bg-white p-[22px] lg:col-span-8">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[#536477]">
-                  <p className="text-[10px] font-medium">APPROVAL WAITING ATTENTION</p>
-                  <p className="text-[11px]">Outreach agent · 2 min ago</p>
-                </div>
-                <h2 className="text-[22px] font-medium leading-[1.35] text-[#062f65]">
-                  Approve a 15% annual-plan discount?
-                </h2>
-                <p className="text-[14px] leading-[1.45] text-[#536477]">
-                  Arc Studio requested a 15% discount, which exceeds your 10% automatic approval limit.
-                </p>
-                <div className="rounded-[10px] bg-[#f0f4f9] px-[20px] py-[16px]">
-                  <p className="text-[10px] font-medium text-[#536477]">PROPOSED RESPONSE</p>
-                  <p className="mt-2 text-[14px] leading-[1.4] text-[#062f65]">
-                    “Thanks for confirming. We can offer 15% off your first annual plan. I’ll share the updated proposal and help you book a kickoff.”
+              <div className="ai-glass-card flex flex-col justify-between gap-5 rounded-[22px] p-6 lg:col-span-8">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#5a708c]">
+                    <span className="font-bold text-[#2563eb]">AMARA REASONING &amp; DRAFT</span>
+                    <span>Outreach agent · 2 min ago</span>
+                  </div>
+                  <h2 className="font-display mt-2 text-[22px] font-bold text-[#041e42]">
+                    Approve a 15% annual-plan discount?
+                  </h2>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-[#4b5e76]">
+                    Arc Studio requested a 15% discount, which exceeds your 10% automatic approval limit.
                   </p>
+                  <div className="mt-4 rounded-[16px] border border-[#dbe4f0] bg-[#f8fafd] p-4">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#5a708c]">
+                      PROPOSED RESPONSE
+                    </p>
+                    <p className="mt-1.5 text-[14px] leading-[1.5] text-[#041e42]">
+                      “Thanks for confirming. We can offer 15% off your first annual plan. I’ll share the updated proposal and help you book a kickoff.”
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-[12px]">
+
+                <div className="flex flex-wrap items-center gap-3">
                   <ActionButton
                     label="Approve & continue"
                     arrow="↗"
@@ -226,35 +241,38 @@ export function ApprovalsScreen({
         </div>
       )}
 
-      {/* Escalated Communications & Human Follow-ups */}
+      {/* Escalated & Follow-up Queue */}
       {visibleExtra.length > 0 && (
-        <div className="mt-[24px] flex flex-col gap-3">
+        <div className="mt-6 flex flex-col gap-3.5">
           {visibleExtra.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#dde5ef] bg-white p-5"
+              className="ai-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[20px] p-5 transition-all hover:border-[#2563eb]/35"
             >
               <div className="max-w-[680px]">
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-bold ${
                       item.category === 'escalated'
-                        ? 'bg-[#fef2f2] text-[#991b1b]'
-                        : 'bg-[#eff6ff] text-[#aa6028]'
+                        ? 'bg-rose-500/15 text-rose-700'
+                        : 'bg-[#2563eb]/12 text-[#1d4ed8]'
                     }`}
                   >
                     {item.tag}
                   </span>
-                  <span className="text-[12px] text-[#536477]">{item.time}</span>
+                  <span className="rounded-full border border-[#dbe4f0] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#4b5e76]">
+                    {item.policyRule}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#5a708c]">{item.time}</span>
                 </div>
-                <h3 className="mt-2 text-[16px] font-medium text-[#062f65]">{item.title}</h3>
-                <p className="mt-1 text-[13px] text-[#536477]">{item.summary}</p>
-                <p className="mt-1.5 text-[12px] font-medium text-[#062f65]">{item.contact}</p>
+                <h3 className="font-display mt-2 text-[16.5px] font-bold text-[#041e42]">{item.title}</h3>
+                <p className="mt-1 text-[13.5px] text-[#4b5e76]">{item.summary}</p>
+                <p className="mt-1.5 font-mono text-[12px] font-semibold text-[#041e42]">{item.contact}</p>
               </div>
 
               <div className="flex items-center gap-2.5">
                 {item.resolved ? (
-                  <span className="rounded-full bg-[#e8f4ed] px-3 py-1 text-[12px] font-medium text-[#26734c]">
+                  <span className="rounded-full bg-emerald-500/15 px-3.5 py-1.5 font-mono text-[11.5px] font-bold text-emerald-700">
                     ✓ Resolved
                   </span>
                 ) : (
@@ -262,14 +280,14 @@ export function ApprovalsScreen({
                     <button
                       type="button"
                       onClick={() => onNavigate('dashboard-calls')}
-                      className="h-[34px] cursor-pointer rounded-[8px] border border-[#dde5ef] bg-white px-3.5 text-[12px] font-medium text-[#062f65] hover:bg-[#f0f4f9]"
+                      className="h-[38px] cursor-pointer rounded-[11px] border border-[#dbe4f0] bg-white/80 px-4 text-[12.5px] font-semibold text-[#041e42] hover:bg-white"
                     >
-                      View call
+                      Inspect call
                     </button>
                     <button
                       type="button"
                       onClick={() => markResolved(item.id, item.title)}
-                      className="h-[34px] cursor-pointer rounded-[8px] bg-[#062f65] px-3.5 text-[12px] font-medium text-white hover:opacity-90"
+                      className="h-[38px] cursor-pointer rounded-[11px] bg-[#041e42] px-4 text-[12.5px] font-semibold text-white hover:opacity-90"
                     >
                       Mark handled
                     </button>

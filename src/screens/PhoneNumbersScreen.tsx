@@ -203,10 +203,20 @@ export function PhoneNumbersScreen({ onNavigate }: { onNavigate: (screen: RouteS
       )}
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <img alt="" className="size-[20px]" src={imgCallsIcon} />
-          <h1 className="text-[24px] font-medium text-[#062f65]">Phone Numbers</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3 py-1">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+              GLOBAL TELEPHONY &amp; CALLER TRUST
+            </span>
+          </div>
+          <h1 className="font-display mt-2.5 text-[30px] font-bold tracking-tight text-[#041e42] sm:text-[34px]">
+            Phone Numbers
+          </h1>
+          <p className="mt-1 text-[14px] text-[#4b5e76]">
+            Provision local, mobile, or toll-free lines and verify Caller ID reputation.
+          </p>
         </div>
 
         <div className="relative flex flex-wrap items-center gap-2.5">
@@ -214,10 +224,10 @@ export function PhoneNumbersScreen({ onNavigate }: { onNavigate: (screen: RouteS
             <button
               type="button"
               onClick={() => setTrustMenuOpen((prev) => !prev)}
-              className="flex h-[38px] cursor-pointer items-center gap-2 rounded-[8px] border border-[#dde5ef] bg-white px-3.5 text-[13px] font-medium text-[#062f65] hover:bg-[#f0f4f9]"
+              className="ai-glass-card flex h-[40px] cursor-pointer items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-[#041e42] hover:border-[#2563eb]/40"
             >
-              <span>☑ Trust Center</span>
-              <span className="text-[11px] text-[#536477]">▾</span>
+              <span>🛡 Trust Center</span>
+              <span className="text-[11px] text-[#5a708c]">▾</span>
             </button>
 
             {trustMenuOpen && (
@@ -280,19 +290,19 @@ export function PhoneNumbersScreen({ onNavigate }: { onNavigate: (screen: RouteS
       </div>
 
       {/* Tabs */}
-      <div className="mt-[20px] flex items-center gap-2">
+      <div className="mt-5 flex items-center gap-2">
         {[
           { id: 'numbers', label: 'Numbers' },
-          { id: 'verification', label: 'Verification' },
+          { id: 'verification', label: 'Verification & Trust' },
         ].map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id as NumberTab)}
-            className={`cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[13px] ${
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
               tab === item.id
-                ? 'bg-[#eff6ff] font-medium text-[#062f65]'
-                : 'text-[#536477] hover:text-[#062f65]'
+                ? 'bg-[#041e42] text-white shadow-xs'
+                : 'ai-glass-card text-[#041e42] hover:border-[#2563eb]/40'
             }`}
           >
             {item.label}
@@ -301,13 +311,13 @@ export function PhoneNumbersScreen({ onNavigate }: { onNavigate: (screen: RouteS
       </div>
 
       {tab === 'numbers' && (
-        <div className="mt-[20px]">
+        <div className="mt-5">
           {numbers.length === 0 ? (
-            <div className="flex min-h-[210px] flex-col items-center justify-center rounded-[12px] border border-[#dde5ef] bg-white p-8 text-center">
-              <div className="flex size-[48px] items-center justify-center rounded-full bg-[#f0f4f9]">
-                <img alt="" className="size-[22px]" src={imgCallsIcon} />
+            <div className="ai-glass-card flex min-h-[230px] flex-col items-center justify-center rounded-[22px] p-8 text-center">
+              <div className="flex size-[56px] items-center justify-center rounded-2xl bg-[#2563eb]/10">
+                <img alt="" className="size-[24px]" src={imgCallsIcon} />
               </div>
-              <h2 className="mt-4 text-[16px] font-medium text-[#062f65]">No phone numbers yet</h2>
+              <h2 className="font-display mt-4 text-[18px] font-bold text-[#041e42]">No phone numbers yet</h2>
             </div>
           ) : (
             <div className="divide-y divide-[#dde5ef] rounded-[12px] border border-[#dde5ef] bg-white">

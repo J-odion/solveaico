@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import imgDashboardIcon from '../assets/icon-dashboard.svg';
@@ -14,23 +14,34 @@ import imgAgentsIcon from '../assets/icon-agents.svg';
 import imgCalendarIcon from '../assets/icon-calendar.svg';
 import imgSettingsIcon from '../assets/icon-settings.svg';
 import { CommandPaletteModal } from '../components/CommandPaletteModal';
+import { LiveCallSimulatorModal } from '../components/LiveCallSimulatorModal';
 import { AiWaveform } from '../components/AiVisualPrimitives';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import { HomeConversationScreen } from './HomeConversationScreen';
-import { ApprovalsScreen } from './ApprovalsScreen';
-import { BillingScreen } from './BillingScreen';
-import { DashboardAnalyticsScreen } from './DashboardAnalyticsScreen';
-import { CallHistoryScreen } from './CallHistoryScreen';
-import { WhatsAppChatsScreen } from './WhatsAppChatsScreen';
-import { CallSequencesScreen } from './CallSequencesScreen';
-import { ContactsScreen } from './ContactsScreen';
-import { SubAccountsScreen } from './SubAccountsScreen';
-import { AgentBuilderScreen } from './AgentBuilderScreen';
-import { CalendarsScreen } from './CalendarsScreen';
-import { PhoneNumbersScreen } from './PhoneNumbersScreen';
-import { SettingsScreen, type SettingsSectionId } from './SettingsScreen';
-import { GuideDocumentationScreen } from './GuideDocumentationScreen';
+import type { SettingsSectionId } from './SettingsScreen';
 import type { BusinessProfile, ConnectionsState, RouteScreen, ThemeMode } from '../types/app';
+
+const ApprovalsScreen = lazy(() => import('./ApprovalsScreen').then((m) => ({ default: m.ApprovalsScreen })));
+const BillingScreen = lazy(() => import('./BillingScreen').then((m) => ({ default: m.BillingScreen })));
+const DashboardAnalyticsScreen = lazy(() =>
+  import('./DashboardAnalyticsScreen').then((m) => ({ default: m.DashboardAnalyticsScreen }))
+);
+const CallHistoryScreen = lazy(() => import('./CallHistoryScreen').then((m) => ({ default: m.CallHistoryScreen })));
+const WhatsAppChatsScreen = lazy(() =>
+  import('./WhatsAppChatsScreen').then((m) => ({ default: m.WhatsAppChatsScreen }))
+);
+const CallSequencesScreen = lazy(() =>
+  import('./CallSequencesScreen').then((m) => ({ default: m.CallSequencesScreen }))
+);
+const ContactsScreen = lazy(() => import('./ContactsScreen').then((m) => ({ default: m.ContactsScreen })));
+const SubAccountsScreen = lazy(() => import('./SubAccountsScreen').then((m) => ({ default: m.SubAccountsScreen })));
+const AgentBuilderScreen = lazy(() => import('./AgentBuilderScreen').then((m) => ({ default: m.AgentBuilderScreen })));
+const CalendarsScreen = lazy(() => import('./CalendarsScreen').then((m) => ({ default: m.CalendarsScreen })));
+const PhoneNumbersScreen = lazy(() => import('./PhoneNumbersScreen').then((m) => ({ default: m.PhoneNumbersScreen })));
+const SettingsScreen = lazy(() => import('./SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
+const GuideDocumentationScreen = lazy(() =>
+  import('./GuideDocumentationScreen').then((m) => ({ default: m.GuideDocumentationScreen }))
+);
 
 export type WorkspaceTab =
   | 'dashboard-home'
@@ -513,6 +524,7 @@ export function WorkspaceDashboard({
   const [approvalStatus, setApprovalStatus] = useState<'pending' | 'approved' | 'hold'>('pending');
   const [isCompact, setIsCompact] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [simCallOpen, setSimCallOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId>('profile');
   const [autonomyLevel, setAutonomyLevel] = useState<number>(() => {
     if (typeof window !== 'undefined') {
@@ -556,13 +568,23 @@ export function WorkspaceDashboard({
   const pendingApprovalsCount = approvalStatus === 'approved' ? 0 : 1;
 
   const helpButton = (
-    <button
-      type="button"
-      onClick={() => onNavigate('dashboard-guide')}
-      className="cursor-pointer text-[14px] font-medium text-[#062f65] hover:opacity-75"
-    >
-      Help &amp; support
-    </button>
+    <div className="flex items-center gap-2.5">
+      <button
+        type="button"
+        onClick={() => setSimCallOpen(true)}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20"
+      >
+        <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+        <span>Simulate Call</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onNavigate('dashboard-guide')}
+        className="cursor-pointer text-[13.5px] font-medium text-[#062f65] hover:opacity-75"
+      >
+        Help
+      </button>
+    </div>
   );
 
   const shellProps = {
@@ -733,13 +755,30 @@ export function WorkspaceDashboard({
     );
   };
 
+  const routeFallback = (
+    <div className="flex min-h-[320px] items-center justify-center">
+      <div className="ai-glass-card flex items-center gap-3 rounded-full px-5 py-2.5">
+        <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-4" />
+        <span className="font-mono text-[11.5px] font-semibold text-[#4b5e76]">Loading workspace view…</span>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      {renderScreen()}
+      <Suspense fallback={routeFallback}>{renderScreen()}</Suspense>
       <CommandPaletteModal
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onSelect={onNavigate}
+        onSimulateCall={() => setSimCallOpen(true)}
+        onChangeTheme={onChangeTheme}
+        onOpenAutonomyConfig={() => openSettingsSection('configuration')}
+      />
+      <LiveCallSimulatorModal
+        open={simCallOpen}
+        onClose={() => setSimCallOpen(false)}
+        onViewCallHistory={() => onNavigate('dashboard-calls')}
       />
     </>
   );
