@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ActionButton } from '../components/ActionButton';
 import { OrbitGraphic } from '../components/OrbitGraphic';
-import { playVoicePreview } from '../utils/audioPreview';
 import { ThemedSelect } from '../components/ThemedSelect';
 
 type VoiceStep = 'agents' | 'hear-voice' | 'clone-consent' | 'clone-record' | 'clone-review' | 'voice-approved' | 'preset';
@@ -154,13 +153,11 @@ export function SettingsAgentsAndVoice({
                 if (isRecording) {
                   setIsRecording(false);
                   setRecordingDone(true);
-                  playVoicePreview('Sample voice profile captured and ready for review.');
                 } else {
                   setIsRecording(true);
                   setTimeout(() => {
                     setIsRecording(false);
                     setRecordingDone(true);
-                    playVoicePreview('Sample voice profile captured and ready for review.');
                   }, 1200);
                 }
               }}
@@ -293,7 +290,7 @@ export function SettingsAgentsAndVoice({
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="flex flex-col gap-5 xl:col-span-8">
           {/* Voice settings entry */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#dde5ef] bg-[#fff8e5] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#dde5ef] bg-[#eff6ff] p-6">
             <div>
               <p className="text-[11px] font-bold text-[#536477]">VOICE SETTINGS</p>
               <h2 className="mt-1 text-[20px] font-medium text-[#062f65]">

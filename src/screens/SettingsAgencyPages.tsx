@@ -603,12 +603,16 @@ export function SettingsConfigurationPage({
   onUpdateProfile,
   onToggleConnection,
   onSaved,
+  autonomyLevel,
+  onChangeAutonomy,
 }: {
   profile: BusinessProfile;
   connections: ConnectionsState;
   onUpdateProfile: (patch: Partial<BusinessProfile>) => void;
   onToggleConnection: (channel: keyof ConnectionsState) => void;
   onSaved: (msg: string) => void;
+  autonomyLevel: number;
+  onChangeAutonomy: (val: number) => void;
 }) {
   const [form, setForm] = useState({
     name: profile.name,
@@ -620,7 +624,9 @@ export function SettingsConfigurationPage({
     directionNote: profile.directionNote,
   });
 
-  const [autonomyLevel, setAutonomyLevel] = useState(50);
+  const setAutonomyLevel = (val: number) => {
+    onChangeAutonomy(val);
+  };
 
   const autonomyLabel =
     autonomyLevel <= 25
@@ -753,7 +759,7 @@ export function SettingsConfigurationPage({
                   Slide to set how independently Amara handles calls, chats, and bookings.
                 </p>
               </div>
-              <span className="rounded-full bg-[#fff8e5] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
+              <span className="rounded-full bg-[#eff6ff] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
                 {autonomyLevel}%
               </span>
             </div>
@@ -848,7 +854,7 @@ export function SettingsConfigurationPage({
             </div>
           </div>
 
-          <div className="rounded-[12px] bg-[#fff8e5] p-6">
+          <div className="rounded-[12px] bg-[#eff6ff] p-6">
             <h3 className="text-[17px] font-medium text-[#062f65]">Your final say</h3>
             <p className="mt-2 text-[13px] leading-[1.45] text-[#536477]">
               Changes here take effect immediately without restarting your workspace. Pricing exceptions and sensitive enquiries always wait for your approval.

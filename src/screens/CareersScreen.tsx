@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
+import { FooterWordmark } from '../components/FooterWordmark';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import type { RouteScreen } from '../types/app';
 
@@ -57,6 +58,18 @@ const OPEN_ROLES: {
     tags: ['Phonology', 'Dialect QA', 'Voice Evaluation'],
   },
 ];
+
+function SolveAiIconMark({ className = 'h-7' }: { className?: string }) {
+  return (
+    <span className={`inline-block aspect-[300/486] overflow-hidden ${className}`} aria-label="Solve AI">
+      <img
+        alt="Solve AI Icon"
+        src={imgOfficialSolveAiLogo}
+        className="h-full w-auto max-w-none select-none object-left"
+      />
+    </span>
+  );
+}
 
 export function CareersScreen({
   isDark,
@@ -142,7 +155,7 @@ export function CareersScreen({
             { label: 'COMPENSATION', value: 'USD + Equity' },
             { label: 'CULTURE', value: 'High-Agency Pods' },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-[12px] border border-[#dde5ef] bg-[#f0f4f9] p-4">
+            <div key={stat.label} className="ai-glass-card rounded-[14px] p-5">
               <p className="text-[10px] font-bold tracking-wider text-[#536477]">{stat.label}</p>
               <p className="mt-1 text-[15px] font-semibold text-[#062f65]">{stat.value}</p>
             </div>
@@ -174,13 +187,27 @@ export function CareersScreen({
                 title: 'Extreme Ownership',
                 desc: 'Small, senior squads with direct autonomy from protocol layer to customer experience.',
               },
-            ].map((item) => (
-              <div key={item.num} className="rounded-[12px] border border-[#dde5ef] bg-white p-6">
-                <p className="text-[12px] font-bold text-[#2563eb]">{item.num}</p>
-                <h2 className="mt-2 text-[20px] font-medium text-[#062f65]">{item.title}</h2>
-                <p className="mt-2 text-[14px] leading-[1.5] text-[#536477]">{item.desc}</p>
-              </div>
-            ))}
+            ].map((item, idx) => {
+              const iconOnly = idx % 2 === 0;
+              return (
+                <div key={item.num} className="ai-glass-card rounded-[16px] p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[12px] font-bold text-[#2563eb]">{item.num}</p>
+                    {iconOnly ? (
+                      <SolveAiIconMark className="h-5 opacity-90" />
+                    ) : (
+                      <img
+                        alt="Solve AI"
+                        src={imgOfficialSolveAiLogo}
+                        className="h-5 w-auto object-contain opacity-85"
+                      />
+                    )}
+                  </div>
+                  <h2 className="mt-2 text-[20px] font-medium text-[#062f65]">{item.title}</h2>
+                  <p className="mt-2 text-[14px] leading-[1.5] text-[#536477]">{item.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -210,49 +237,64 @@ export function CareersScreen({
           </div>
 
           <div className="mt-6 flex flex-col gap-4">
-            {filtered.map((role) => (
-              <div
-                key={role.id}
-                className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#dde5ef] bg-white p-6 md:flex-row md:items-center"
-              >
-                <div className="max-w-[720px]">
-                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#536477]">
-                    <span className="rounded-full bg-[#fff8e5] px-2.5 py-0.5 font-medium text-[#062f65]">
-                      {role.category}
-                    </span>
-                    <span>{role.location}</span>
-                    <span>·</span>
-                    <span className="font-medium text-[#062f65]">{role.comp}</span>
-                  </div>
-                  <h3 className="mt-2 text-[20px] font-medium text-[#062f65]">{role.title}</h3>
-                  <p className="mt-1.5 text-[14px] leading-[1.5] text-[#536477]">{role.summary}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {role.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-[6px] bg-[#f0f4f9] px-2.5 py-1 text-[11px] font-medium text-[#062f65]"
-                      >
-                        {tag}
+            {filtered.map((role, idx) => {
+              const iconOnly = idx % 2 === 0;
+              return (
+                <div
+                  key={role.id}
+                  className="ai-glass-card flex flex-col justify-between gap-4 rounded-[16px] p-6 md:flex-row md:items-center"
+                >
+                  <div className="max-w-[720px]">
+                    <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#536477]">
+                      {iconOnly ? (
+                        <SolveAiIconMark className="mr-1 h-4" />
+                      ) : (
+                        <img
+                          alt="Solve AI"
+                          src={imgOfficialSolveAiLogo}
+                          className="mr-1 h-4 w-auto object-contain opacity-85"
+                        />
+                      )}
+                      <span className="rounded-full bg-[#eff6ff] px-2.5 py-0.5 font-medium text-[#062f65]">
+                        {role.category}
                       </span>
-                    ))}
+                      <span>{role.location}</span>
+                      <span>·</span>
+                      <span className="font-medium text-[#062f65]">{role.comp}</span>
+                    </div>
+                    <h3 className="mt-2 text-[20px] font-medium text-[#062f65]">{role.title}</h3>
+                    <p className="mt-1.5 text-[14px] leading-[1.5] text-[#536477]">{role.summary}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {role.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-[6px] bg-[#f0f4f9] px-2.5 py-1 text-[11px] font-medium text-[#062f65]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+                  <ActionButton
+                    label="Apply now"
+                    arrow="→"
+                    variant="navy"
+                    onClick={() => setApplyingRole(role.title)}
+                  />
                 </div>
-                <ActionButton
-                  label="Apply now"
-                  arrow="→"
-                  variant="navy"
-                  onClick={() => setApplyingRole(role.title)}
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Open Pitch */}
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-[#f9b300] p-7">
+        <div className="ai-obsidian-panel mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[18px] p-8 text-white">
           <div>
-            <h2 className="text-[24px] font-medium text-[#062f65]">Don’t see your exact role?</h2>
-            <p className="mt-1 text-[14px] text-[#062f65]">
+            <div className="mb-2">
+              <SolveAiIconMark className="h-5" />
+            </div>
+            <h2 className="text-[24px] font-medium text-white">Don’t see your exact role?</h2>
+            <p className="mt-1 text-[14px] text-white/80">
               Send us a note on what you’ve built in telephony, speech ML, or workflow automation.
             </p>
           </div>
@@ -260,10 +302,15 @@ export function CareersScreen({
             label="Send open pitch"
             arrow="↗"
             variant="navy"
+            className="!bg-[#2563eb] !text-white"
             onClick={() => setApplyingRole('General / Open Pitch')}
           />
         </div>
       </main>
+
+      <footer className="relative z-10 w-full bg-white">
+        <FooterWordmark />
+      </footer>
 
       {applyingRole && (
         <div

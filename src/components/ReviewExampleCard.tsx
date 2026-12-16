@@ -91,7 +91,7 @@ export function ReviewExampleCard() {
 
       {/* Field: Business hours */}
       <div
-        className="flex w-full max-w-[504px] items-center justify-between gap-4 rounded-[10px] border-2 border-[#f9b300] bg-white p-[16px]"
+        className="flex w-full max-w-[504px] items-center justify-between gap-4 rounded-[12px] border-2 border-[#2563eb] bg-[#eff6ff]/40 p-[16px]"
         data-node-id="1:253"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-[5px] font-medium leading-[1.45]">

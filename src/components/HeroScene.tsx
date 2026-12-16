@@ -188,12 +188,12 @@ export function HeroScene() {
         nodeId="1:193"
         name="Amara status / next step"
         yOffset={-6}
-        className="right-0 top-[330px] w-[235px] border border-[#f9b300] bg-[#f9b300] sm:left-[330px] sm:right-auto sm:top-[400px] sm:w-[258px]"
+        className="right-0 top-[330px] w-[235px] border border-[#2563eb]/40 bg-gradient-to-br from-[#041e42] to-[#1d4ed8] text-white shadow-[0_16px_36px_-10px_rgba(29,78,216,0.5)] sm:left-[330px] sm:right-auto sm:top-[400px] sm:w-[258px]"
       >
-        <p className="text-[14px] font-bold leading-[1.45]" data-node-id="1:194">
+        <p className="text-[14px] font-bold leading-[1.45] text-white" data-node-id="1:194">
           Ready for your review
         </p>
-        <div className="text-[12px] font-normal leading-[1.45]" data-node-id="1:195">
+        <div className="text-[12px] font-normal leading-[1.45] text-[#bfdbfe]" data-node-id="1:195">
           <p>Approve it, or point Amara</p>
           <p>in a new direction.</p>
         </div>

@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import imgOfficialSolveAiLogo from './assets/solve-ai-logo.png';
 import imgConversation from './assets/icon-conversation.svg';
 import imgWorkflow from './assets/icon-workflow.svg';
 import imgApproval from './assets/icon-approval.svg';
 import { ActionButton } from './components/ActionButton';
+import { AiTelemetryStrip, AiWaveform } from './components/AiVisualPrimitives';
+import { FooterWordmark } from './components/FooterWordmark';
 import { HeroScene } from './components/HeroScene';
+import { LiveCallSimulatorModal } from './components/LiveCallSimulatorModal';
 import { ReviewExampleCard } from './components/ReviewExampleCard';
 import { SubtleConnectionBackdrop } from './components/SubtleConnectionBackdrop';
-import { FindMyFitFlow } from './screens/FindMyFitFlow';
-import { OnboardingFlow } from './screens/OnboardingFlow';
 import { AmaraActivationScreen } from './screens/AmaraActivationScreen';
-import { CareersScreen } from './screens/CareersScreen';
-import { LegalScreen } from './screens/LegalScreen';
-import { WorkspaceDashboard } from './screens/WorkspaceDashboard';
+import { WelcomeSolveScreen } from './screens/WelcomeSolveScreen';
 import {
   INITIAL_BUSINESS_PROFILE,
   type BusinessProfile,
@@ -23,6 +22,14 @@ import {
   type ServiceFocusId,
   type ThemeMode,
 } from './types/app';
+
+const FindMyFitFlow = lazy(() => import('./screens/FindMyFitFlow').then((m) => ({ default: m.FindMyFitFlow })));
+const OnboardingFlow = lazy(() => import('./screens/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
+const CareersScreen = lazy(() => import('./screens/CareersScreen').then((m) => ({ default: m.CareersScreen })));
+const LegalScreen = lazy(() => import('./screens/LegalScreen').then((m) => ({ default: m.LegalScreen })));
+const WorkspaceDashboard = lazy(() =>
+  import('./screens/WorkspaceDashboard').then((m) => ({ default: m.WorkspaceDashboard }))
+);
 
 const CAPABILITIES = [
   {
@@ -113,6 +120,7 @@ const VALID_SCREENS = new Set<RouteScreen>([
   'onboarding-verify',
   'onboarding-redirect',
   'onboarding-activating',
+  'welcome-solve',
   'dashboard-home',
   'dashboard-analytics',
   'dashboard-approvals',
@@ -121,7 +129,6 @@ const VALID_SCREENS = new Set<RouteScreen>([
   'dashboard-whatsapp',
   'dashboard-sequences',
   'dashboard-contacts',
-  'dashboard-roadmap',
   'dashboard-subaccounts',
   'dashboard-agents',
   'dashboard-calendars',
@@ -276,6 +283,7 @@ export default function App() {
   const [activeDemoId, setActiveDemoId] = useState(LIVE_DEMOS[0].id);
   const [activeLang, setActiveLang] = useState<string>('Nigerian Pidgin');
   const [isPlayingSample, setIsPlayingSample] = useState(false);
+  const [simCallOpen, setSimCallOpen] = useState(false);
   const [callStageIdx, setCallStageIdx] = useState(0);
   const [autoPlayCall, setAutoPlayCall] = useState(false);
   const [activeIndustryId, setActiveIndustryId] = useState(INDUSTRY_USE_CASES[0].id);
@@ -330,7 +338,7 @@ export default function App() {
     calendar: false,
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = window.localStorage.getItem('solve_theme') as ThemeMode | null;
+    const saved = window.localStorage.getItem('solve_theme');
     return saved === 'Dark' || saved === 'System' || saved === 'Light' ? saved : 'Light';
   });
   const [osDark, setOsDark] = useState(() =>
@@ -348,6 +356,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-dark', isDark);
+    document.documentElement.classList.remove('theme-solar');
   }, [isDark]);
 
   const handleChangeTheme = (mode: ThemeMode) => {
@@ -379,12 +388,26 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const routeFallback = (
+    <div className="flex min-h-screen items-center justify-center bg-[#fafbfd]">
+      <AiWaveform active bars={8} colorClass="bg-[#2563eb]" heightClass="h-6" />
+    </div>
+  );
+
   if (screen === 'careers') {
-    return <CareersScreen isDark={isDark} onNavigate={navigate} />;
+    return (
+      <Suspense fallback={routeFallback}>
+        <CareersScreen isDark={isDark} onNavigate={navigate} />
+      </Suspense>
+    );
   }
 
   if (screen === 'terms' || screen === 'privacy') {
-    return <LegalScreen mode={screen} isDark={isDark} onNavigate={navigate} />;
+    return (
+      <Suspense fallback={routeFallback}>
+        <LegalScreen mode={screen} isDark={isDark} onNavigate={navigate} />
+      </Suspense>
+    );
   }
 
   if (
@@ -397,15 +420,17 @@ export default function App() {
     screen === 'talk-to-solve'
   ) {
     return (
-      <FindMyFitFlow
-        screen={screen}
-        businessSize={businessSize}
-        serviceFocus={serviceFocus}
-        onSelectSize={setBusinessSize}
-        onSelectService={setServiceFocus}
-        onNavigate={navigate}
-        onWorkspaceCreated={() => navigate('onboarding-tell')}
-      />
+      <Suspense fallback={routeFallback}>
+        <FindMyFitFlow
+          screen={screen}
+          businessSize={businessSize}
+          serviceFocus={serviceFocus}
+          onSelectSize={setBusinessSize}
+          onSelectService={setServiceFocus}
+          onNavigate={navigate}
+          onWorkspaceCreated={() => navigate('onboarding-tell')}
+        />
+      </Suspense>
     );
   }
 
@@ -416,12 +441,14 @@ export default function App() {
     screen === 'onboarding-redirect'
   ) {
     return (
-      <OnboardingFlow
-        screen={screen}
-        profile={profile}
-        onUpdateProfile={updateProfile}
-        onNavigate={navigate}
-      />
+      <Suspense fallback={routeFallback}>
+        <OnboardingFlow
+          screen={screen}
+          profile={profile}
+          onUpdateProfile={updateProfile}
+          onNavigate={navigate}
+        />
+      </Suspense>
     );
   }
 
@@ -430,7 +457,17 @@ export default function App() {
       <AmaraActivationScreen
         businessName={profile.name}
         isDark={isDark}
-        onComplete={() => navigate('dashboard-home')}
+        onComplete={() => navigate('welcome-solve')}
+      />
+    );
+  }
+
+  if (screen === 'welcome-solve') {
+    return (
+      <WelcomeSolveScreen
+        profile={profile}
+        isDark={isDark}
+        onNavigate={navigate}
       />
     );
   }
@@ -444,7 +481,6 @@ export default function App() {
     screen === 'dashboard-whatsapp' ||
     screen === 'dashboard-sequences' ||
     screen === 'dashboard-contacts' ||
-    screen === 'dashboard-roadmap' ||
     screen === 'dashboard-subaccounts' ||
     screen === 'dashboard-agents' ||
     screen === 'dashboard-calendars' ||
@@ -453,17 +489,25 @@ export default function App() {
     screen === 'dashboard-settings'
   ) {
     return (
-      <WorkspaceDashboard
-        screen={screen}
-        profile={profile}
-        connections={connections}
-        theme={theme}
-        isDark={isDark}
-        onChangeTheme={handleChangeTheme}
-        onUpdateProfile={updateProfile}
-        onToggleConnection={toggleConnection}
-        onNavigate={navigate}
-      />
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#fafbfd]">
+            <AiWaveform active bars={8} colorClass="bg-[#2563eb]" heightClass="h-6" />
+          </div>
+        }
+      >
+        <WorkspaceDashboard
+          screen={screen}
+          profile={profile}
+          connections={connections}
+          theme={theme}
+          isDark={isDark}
+          onChangeTheme={handleChangeTheme}
+          onUpdateProfile={updateProfile}
+          onToggleConnection={toggleConnection}
+          onNavigate={navigate}
+        />
+      </Suspense>
     );
   }
 
@@ -472,7 +516,7 @@ export default function App() {
       <SubtleConnectionBackdrop />
       <motion.div
         style={{ scaleX, transformOrigin: '0%' }}
-        className="fixed inset-x-0 top-0 z-50 h-[3px] bg-linear-to-r from-[#062f65] via-[#2563eb] to-[#f9b300]"
+        className="fixed inset-x-0 top-0 z-50 h-[3px] bg-linear-to-r from-[#041e42] via-[#2563eb] to-[#60a5fa]"
       />
       {/* Navigation */}
       <header className="relative z-20 w-full bg-white" data-node-id="1:166">
@@ -607,7 +651,11 @@ export default function App() {
 
       <main id="top">
         {/* Hero — Meet Amara */}
-        <section id="meet-amara" className="relative w-full overflow-hidden bg-white" data-node-id="1:175">
+        <section
+          id="meet-amara"
+          className="ai-aurora relative w-full overflow-hidden bg-gradient-to-b from-white via-[#f7faff] to-white"
+          data-node-id="1:175"
+        >
           {/* Animated connection network illustrating everything connects in Amara */}
           <svg
             aria-hidden="true"
@@ -670,26 +718,30 @@ export default function App() {
                 initial={{ opacity: 0, x: -14 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#dde5ef] bg-[#f8fafc] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#062f65]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-[#eff6ff] px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#1d4ed8]"
                 data-node-id="1:177"
               >
-                <span className="size-2 animate-pulse rounded-full bg-[#16a34a]" />
+                <span className="size-2 animate-pulse rounded-full bg-[#2563eb]" />
                 SOLVE AI PRESENTS AMARA
               </motion.p>
               <motion.h1
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.16 }}
-                className="font-medium leading-[1.04] tracking-[-2px] text-[#062f65] lg:tracking-[-3px]"
+                className="font-display font-bold leading-[1.03] tracking-[-2px] text-[#041e42] lg:tracking-[-3px]"
                 data-node-id="1:178"
               >
                 <span className="block text-[52px] sm:text-[72px] lg:text-[100px]">Meet Amara.</span>
-                <span className="block text-[40px] sm:text-[56px] lg:text-[77px]">Your personalised</span>
-                <span className="block text-[40px] sm:text-[56px] lg:text-[77px]">assistant.</span>
+                <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
+                  Your <span className="font-editorial font-normal">personalised</span>
+                </span>
+                <span className="block bg-gradient-to-r from-[#041e42] via-[#0a3673] to-[#2563eb] bg-clip-text text-[40px] text-transparent sm:text-[56px] lg:text-[77px]">
+                  assistant.
+                </span>
               </motion.h1>
-              <div className="max-w-[560px] text-[19px] font-normal leading-[1.45] text-[#536477] sm:text-[22px]" data-node-id="1:179">
-                <p>Amara does the heavy lifting.</p>
-                <p>You simply approve or redirect.</p>
+              <div className="max-w-[560px] text-[19px] font-normal leading-[1.5] text-[#4b5e76] sm:text-[22px]" data-node-id="1:179">
+                <p>Amara configures, qualifies, and coordinates across calls, WhatsApp, and calendars.</p>
+                <p className="mt-1 font-medium text-[#041e42]">You simply approve or redirect.</p>
               </div>
               <div className="flex flex-wrap items-start gap-[12px]" data-node-id="1:180">
                 <ActionButton
@@ -706,10 +758,24 @@ export default function App() {
                   onClick={() => scrollTo('how-it-works')}
                   data-node-id="1:182"
                 />
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setSimCallOpen(true)}
+                  className="inline-flex h-[48px] cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#2563eb]/25 bg-[#eff6ff] px-4 text-[13.5px] font-semibold text-[#041e42] shadow-2xs transition-colors hover:border-[#2563eb]/50"
+                >
+                  <span className="flex size-[24px] items-center justify-center rounded-full bg-[#2563eb] text-[10px] text-white">
+                    ▶
+                  </span>
+                  <span>Simulate Live Call</span>
+                  <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3.5" />
+                </motion.button>
               </div>
               <p className="text-[14px] font-normal leading-[1.45] text-[#536477]" data-node-id="1:183">
                 Find your starting plan in two questions. Then meet Amara.
               </p>
+              <AiTelemetryStrip />
             </motion.div>
 
             <HeroScene />
@@ -717,7 +783,7 @@ export default function App() {
         </section>
 
         {/* One assistant, not more software + Live Interactive AI Console */}
-        <section className="relative w-full overflow-hidden bg-[#062f65]" data-node-id="1:196">
+        <section className="ai-obsidian-panel relative w-full overflow-hidden border-x-0" data-node-id="1:196">
           <motion.div
             animate={{ opacity: [0.15, 0.3, 0.15], scale: [1, 1.08, 1] }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
@@ -734,7 +800,7 @@ export default function App() {
                 data-node-id="1:197"
               >
                 <span className="block">One assistant.</span>
-                <span className="block text-[#f9b300]">Less on your plate.</span>
+                <span className="block text-[#60a5fa]">Less on your plate.</span>
               </motion.h2>
               <motion.div
                 initial={{ opacity: 0, x: 24 }}
@@ -765,7 +831,7 @@ export default function App() {
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-                className="pointer-events-none absolute -inset-[120%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_250deg,#f9b300_305deg,#cde85a_340deg,transparent_360deg)]"
+                className="pointer-events-none absolute -inset-[120%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_250deg,#2563eb_305deg,#60a5fa_340deg,transparent_360deg)]"
               />
               {/* One-time disruptive light sweep across the card */}
               <motion.div
@@ -803,7 +869,7 @@ export default function App() {
                       onClick={() => setActiveDemoId(demo.id)}
                       className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all ${
                         activeDemo.id === demo.id
-                          ? 'bg-[#f9b300] text-[#062f65] shadow-sm'
+                          ? 'bg-[#2563eb] text-white shadow-sm'
                           : 'bg-white/10 text-white/80 hover:bg-white/20 hover:text-white'
                       }`}
                     >
@@ -892,7 +958,7 @@ export default function App() {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, delay: idx * 0.12 }}
                   whileHover={{ y: -8, scale: 1.01 }}
-                  className="flex flex-col items-start gap-[18px] rounded-[14px] border border-transparent bg-[#f0f4f9] p-[28px] transition-shadow hover:border-[#dde5ef] hover:shadow-xl"
+                  className="ai-glass-card flex flex-col items-start gap-[18px] rounded-[18px] p-[28px]"
                 >
                   <motion.div
                     animate={{ y: [0, -3, 0] }}
@@ -914,7 +980,7 @@ export default function App() {
         </section>
 
         {/* How it works — simple setup */}
-        <section id="how-it-works" className="w-full bg-[#fff8e5]" data-node-id="1:217">
+        <section id="how-it-works" className="ai-grid-bg w-full border-y border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="1:217">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-[28px] px-6 py-[84px] md:px-12 lg:px-[80px]">
             <motion.p
               initial={{ opacity: 0, x: -16 }}
@@ -950,7 +1016,7 @@ export default function App() {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, delay: idx * 0.14 }}
                   whileHover={{ y: -6 }}
-                  className="flex flex-col items-start gap-[14px] rounded-[12px] border border-[#062f65]/10 bg-white/75 p-6 shadow-xs transition-shadow hover:shadow-md"
+                  className="ai-glass-card flex flex-col items-start gap-[14px] rounded-[16px] p-6"
                 >
                   <p className="text-[15px] font-bold text-[#062f65]">{step.num}</p>
                   <h3 className="text-[24px] font-medium text-[#062f65]">{step.title}</h3>
@@ -1010,22 +1076,22 @@ export default function App() {
         </section>
 
         {/* Conversations that feel human — Interactive Nigerian Language & Voice Preview */}
-        <section className="w-full bg-[#f0f4f9]" data-node-id="1:262">
+        <section className="ai-obsidian-panel w-full border-x-0 text-white" data-node-id="1:262">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-6 py-[54px] leading-[1.45] md:px-12 lg:flex-row lg:items-center lg:gap-[60px] lg:px-[80px]">
             <div className="w-full max-w-[560px]">
-              <p className="text-[24px] font-medium text-[#062f65] sm:text-[28px]" data-node-id="1:263">
-                Your customers. Their own language.
+              <p className="font-display text-[26px] font-bold text-white sm:text-[32px]" data-node-id="1:263">
+                Your customers. <span className="font-editorial font-normal text-[#93c5fd]">Their own language.</span>
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => toggleVoiceSample(activeLang)}
-                  className="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full bg-[#062f65] px-4 text-[12px] font-medium text-white shadow-sm transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-[40px] cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 text-[12.5px] font-semibold text-[#041e42] shadow-md transition-transform hover:scale-[1.03]"
                 >
                   <span>{isPlayingSample ? '❚❚' : '▶'}</span>
-                  <span>{isPlayingSample ? `Playing ${activeLang}…` : `Play ${activeLang} voice`}</span>
+                  <span>{isPlayingSample ? `Playing ${activeLang}…` : `Hear ${activeLang}`}</span>
                 </button>
-                <p className="text-[15px] text-[#536477]">{LANGUAGE_GREETINGS[activeLang].display}</p>
+                <AiWaveform active={isPlayingSample} bars={12} colorClass="bg-[#60a5fa]" heightClass="h-4" />
               </div>
             </div>
             <div className="flex flex-wrap gap-2" data-node-id="1:264">
@@ -1042,8 +1108,8 @@ export default function App() {
                   }}
                   className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-all ${
                     activeLang === lang
-                      ? 'bg-[#062f65] text-white shadow-sm'
-                      : 'border border-[#dde5ef] bg-white text-[#062f65] hover:bg-[#f8fafc]'
+                      ? 'bg-[#2563eb] text-white shadow-sm'
+                      : 'border border-white/15 bg-white/10 text-white/85 hover:bg-white/20'
                   }`}
                 >
                   {lang}
@@ -1092,7 +1158,7 @@ export default function App() {
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className={active ? 'text-[#f9b300]' : 'text-[#536477]'}>{stage.step}</span>
+                      <span className={active ? 'text-[#60a5fa]' : 'text-[#536477]'}>{stage.step}</span>
                       <span className={active ? 'text-[#cde85a]' : 'text-[#536477]'}>{stage.timing}</span>
                     </div>
                     <p className="mt-2 text-[16px] font-medium">{stage.title}</p>
@@ -1103,7 +1169,7 @@ export default function App() {
 
             <div
               key={activeCallStage.step}
-              className="grid grid-cols-1 gap-4 rounded-[16px] border border-[#dde5ef] bg-[#f0f4f9] p-6 lg:grid-cols-12"
+              className="ai-glass-card grid grid-cols-1 gap-4 rounded-[20px] p-6 lg:grid-cols-12"
             >
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -1152,7 +1218,7 @@ export default function App() {
         </section>
 
         {/* Cost of Silence + Regional Carrier Footprint + Industry Use-Cases */}
-        <section className="w-full bg-[#fff8e5]" data-node-id="cost-of-silence">
+        <section className="ai-grid-bg w-full border-y border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="cost-of-silence">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-[84px] md:px-12 lg:px-[80px]">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
@@ -1174,7 +1240,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="rounded-[14px] border border-[#dde5ef] bg-white p-6 shadow-xs lg:col-span-6">
+              <div className="ai-glass-card rounded-[18px] p-6 lg:col-span-6">
                 <div className="flex items-center justify-between">
                   <p className="text-[12px] font-bold tracking-wider text-[#536477]">REAL-TIME REVENUE LEAKS</p>
                   <span className="rounded-full bg-[#fef2f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#991b1b]">
@@ -1204,7 +1270,7 @@ export default function App() {
             </div>
 
             {/* Compact Industry Use-Case Switcher */}
-            <div className="rounded-[14px] border border-[#062f65]/10 bg-white p-6">
+            <div className="ai-glass-card rounded-[18px] p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-bold tracking-wider text-[#536477]">TAILORED BY INDUSTRY</p>
@@ -1233,7 +1299,7 @@ export default function App() {
                     <span key={b}>✓ {b}</span>
                   ))}
                 </div>
-                <span className="rounded-full bg-[#fff8e5] px-3 py-1 text-[12px] font-semibold text-[#062f65]">
+                <span className="rounded-full bg-[#eff6ff] px-3 py-1 text-[12px] font-semibold text-[#1d4ed8]">
                   {activeIndustry.metric}
                 </span>
               </div>
@@ -1242,7 +1308,7 @@ export default function App() {
         </section>
 
         {/* Pricing — Find your fit */}
-        <section id="pricing" className="w-full bg-[#f0f4f9]" data-node-id="3:3859">
+        <section id="pricing" className="ai-aurora ai-grid-bg w-full border-t border-[#dbe4f0] bg-[#f4f7fc]" data-node-id="3:3859">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-[48px] px-6 py-[96px] md:px-12 lg:flex-row lg:gap-[80px] lg:px-[80px]">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -1295,8 +1361,8 @@ export default function App() {
         {/* Compact Comparison & Executive Proof */}
         <section className="w-full bg-white" data-node-id="comparison-proof">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-[84px] md:px-12 lg:flex-row lg:items-center lg:gap-12 lg:px-[80px]">
-            <div className="w-full overflow-hidden rounded-[14px] border border-[#dde5ef] bg-white lg:w-7/12">
-              <div className="grid grid-cols-3 border-b border-[#dde5ef] bg-[#f0f4f9] px-5 py-3 text-[11px] font-bold tracking-wider text-[#536477]">
+            <div className="ai-glass-card w-full overflow-hidden rounded-[18px] lg:w-7/12">
+              <div className="grid grid-cols-3 border-b border-[#dbe4f0] bg-[#f4f7fb] px-5 py-3.5 font-mono text-[11px] font-bold tracking-wider text-[#4b5e76]">
                 <span>CAPABILITY</span>
                 <span className="text-[#062f65]">SOLVE AI (AMARA)</span>
                 <span>DIY CHATBOTS</span>
@@ -1312,8 +1378,8 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex w-full flex-col justify-between rounded-[14px] bg-[#062f65] p-7 text-white lg:w-5/12">
-              <p className="text-[11px] font-bold tracking-wider text-[#f9b300]">EXECUTIVE PROOF</p>
+            <div className="ai-obsidian-panel flex w-full flex-col justify-between rounded-[18px] p-7 text-white lg:w-5/12">
+              <p className="text-[11px] font-bold tracking-wider text-[#60a5fa]">EXECUTIVE PROOF</p>
               <p className="mt-4 text-[20px] font-medium leading-[1.4]">
                 “Solve AI raised our booking conversion from 31% to 84% in 60 days. Inbound inquiries get answered immediately at midnight without overtime overhead.”
               </p>
@@ -1325,7 +1391,7 @@ export default function App() {
         </section>
 
         {/* Start with Amara — Split asymmetric CTA */}
-        <section className="relative w-full overflow-hidden bg-[#f9b300]" data-node-id="1:265">
+        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#041e42] via-[#0a2f66] to-[#1d4ed8]" data-node-id="1:265">
           <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-6 py-[84px] md:px-12 lg:flex-row lg:items-center lg:px-[80px]">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -1334,12 +1400,12 @@ export default function App() {
               transition={{ duration: 0.45 }}
               className="max-w-[620px]"
             >
-              <p className="text-[12px] font-bold leading-[1.45] text-[#062f65]" data-node-id="1:266">
+              <p className="font-mono text-[11.5px] font-bold tracking-wider text-[#93c5fd]" data-node-id="1:266">
                 MORE TIME FOR YOUR BUSINESS
               </p>
-              <h2 className="mt-3 text-[38px] font-medium leading-[1.08] text-[#062f65] sm:text-[50px]" data-node-id="1:267">
+              <h2 className="font-display mt-3 text-[38px] font-bold leading-[1.08] text-white sm:text-[50px]" data-node-id="1:267">
                 <span className="block">You set the direction.</span>
-                <span className="block">Amara handles the heavy lifting.</span>
+                <span className="block text-[#93c5fd]">Amara handles the heavy lifting.</span>
               </h2>
             </motion.div>
 
@@ -1348,26 +1414,26 @@ export default function App() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="flex w-full max-w-[440px] flex-col gap-4 rounded-[16px] bg-[#062f65] p-6 text-white shadow-xl"
+              className="flex w-full max-w-[440px] flex-col gap-4 rounded-[18px] border border-white/15 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-md"
               data-node-id="1:268"
             >
               <div className="flex items-center justify-between text-[12px] text-[#dce6f4]">
-                <span className="inline-flex items-center gap-2 font-semibold text-[#cde85a]">
-                  <span className="size-2 animate-pulse rounded-full bg-[#cde85a]" />
-                  READY IN 2 MINUTES
+                <span className="inline-flex items-center gap-2 font-mono font-semibold text-[#34d399]">
+                  <span className="size-2 animate-pulse rounded-full bg-[#34d399]" />
+                  READY IN SECONDS
                 </span>
-                <span>24/7 · &lt;1s response</span>
+                <span className="font-mono text-[#bfdbfe]">24/7 · &lt;1s response</span>
               </div>
-              <p className="text-[15px] leading-[1.45] text-[#dce6f4]" data-node-id="1:270">
+              <p className="text-[15px] leading-[1.5] text-white/85" data-node-id="1:270">
                 A simple start. Answer two quick questions and launch your personalised workspace.
               </p>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-[12px] text-[#9cb0cc]">You stay in control.</span>
+                <span className="text-[12px] text-[#bfdbfe]">You stay in control.</span>
                 <button
                   type="button"
                   onClick={() => navigate('fit-size')}
                   data-node-id="1:269"
-                  className="inline-flex h-[46px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#f9b300] px-5 text-[15px] font-semibold text-[#062f65] transition-transform hover:scale-[1.03]"
+                  className="inline-flex h-[46px] cursor-pointer items-center gap-2 rounded-[10px] bg-white px-5 text-[14.5px] font-semibold text-[#041e42] shadow-md transition-transform hover:scale-[1.03]"
                 >
                   <span>Find my fit</span>
                   <span>↗</span>
@@ -1501,17 +1567,26 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {/* Monumental Edge-to-Edge Bold Solve AI Wordmark */}
+        <FooterWordmark />
       </footer>
 
       {/* Floating Speak to Sales Pill */}
       <button
         type="button"
         onClick={() => navigate('talk-to-solve')}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#dde5ef] bg-[#062f65] px-4 text-[13px] font-medium text-white shadow-xl transition-transform hover:scale-[1.03]"
+        className="fixed bottom-5 right-5 z-40 inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#60a5fa]/35 bg-gradient-to-r from-[#041e42] via-[#0a2f66] to-[#1d4ed8] px-5 text-[13px] font-semibold text-white shadow-[0_14px_32px_-8px_rgba(29,78,216,0.55)] transition-transform hover:scale-[1.04]"
       >
         <span className="size-2 animate-pulse rounded-full bg-[#cde85a]" />
         <span>Speak to Sales</span>
       </button>
+
+      <LiveCallSimulatorModal
+        open={simCallOpen}
+        onClose={() => setSimCallOpen(false)}
+        onViewCallHistory={() => navigate('dashboard-calls')}
+      />
     </div>
   );
 }

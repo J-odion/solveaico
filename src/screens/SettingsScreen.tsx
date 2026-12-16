@@ -54,6 +54,8 @@ type SettingsScreenProps = {
   profile: BusinessProfile;
   connections: ConnectionsState;
   theme: ThemeMode;
+  autonomyLevel: number;
+  onChangeAutonomy: (val: number) => void;
   initialSection?: SettingsSectionId;
   onChangeTheme: (mode: ThemeMode) => void;
   onOpenCommandPalette: () => void;
@@ -66,6 +68,8 @@ export function SettingsScreen({
   profile,
   connections,
   theme,
+  autonomyLevel,
+  onChangeAutonomy,
   initialSection,
   onChangeTheme,
   onOpenCommandPalette,
@@ -147,11 +151,11 @@ export function SettingsScreen({
       )}
 
       {/* Settings Sub-navigation */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#dde5ef] bg-white px-3 py-6 md:sticky md:top-[88px] md:h-[calc(100vh-88px)] md:w-[224px] md:overflow-y-auto md:border-b-0 md:border-r">
+      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#dbe4f0] bg-white/95 px-3 py-5 backdrop-blur-xs md:sticky md:top-[68px] md:h-[calc(100vh-68px)] md:w-[228px] md:overflow-y-auto md:border-b-0 md:border-r">
         <div>
-          <p className="px-2 text-[11px] font-bold tracking-wide text-[#536477]">SETTINGS</p>
+          <p className="px-2.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#2563eb]">SETTINGS</p>
 
-          <p className="mt-6 px-2 text-[12px] font-medium text-[#536477]">Account</p>
+          <p className="mt-5 px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#4b5e76]">Account</p>
           <div className="mt-2 flex flex-row gap-1 overflow-x-auto md:flex-col">
             {ACCOUNT_ITEMS.map((item) => {
               const active = section === item.id;
@@ -160,18 +164,18 @@ export function SettingsScreen({
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                  className={`flex h-[36px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
+                    active ? 'bg-[#eff6ff] font-semibold text-[#041e42]' : 'text-[#041e42] hover:bg-[#f4f7fb]'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full bg-current opacity-60" />
+                  <span className={`size-1.5 rounded-full ${active ? 'bg-[#2563eb]' : 'bg-current opacity-40'}`} />
                   <span>{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <p className="mt-6 px-2 text-[12px] font-medium text-[#536477]">Agency</p>
+          <p className="mt-6 px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#4b5e76]">Workspace &amp; AI</p>
           <div className="mt-2 flex flex-row gap-1 overflow-x-auto md:flex-col">
             {AGENCY_ITEMS.map((item) => {
               const active = section === item.id;
@@ -180,11 +184,11 @@ export function SettingsScreen({
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`flex h-[38px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
-                    active ? 'bg-[#fff8e5] font-medium text-[#062f65]' : 'text-[#062f65] hover:bg-[#f0f4f9]'
+                  className={`flex h-[36px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[8px] px-3 text-left text-[13px] transition-colors ${
+                    active ? 'bg-[#eff6ff] font-semibold text-[#041e42]' : 'text-[#041e42] hover:bg-[#f4f7fb]'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full bg-current opacity-60" />
+                  <span className={`size-1.5 rounded-full ${active ? 'bg-[#2563eb]' : 'bg-current opacity-40'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -192,20 +196,24 @@ export function SettingsScreen({
           </div>
         </div>
 
-        <div className="mt-8 hidden border-t border-[#dde5ef] pt-4 md:block">
+        <div className="mt-8 hidden border-t border-[#dbe4f0] pt-4 md:block">
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[13px] text-[#536477] hover:bg-[#f0f4f9] hover:text-[#062f65]"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#4b5e76] hover:bg-[#f4f7fb] hover:text-[#041e42]"
           >
-            <span>↩</span>
+            <svg className="size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
             <span>Log out</span>
           </button>
         </div>
       </aside>
 
       {/* Settings Content */}
-      <div className="min-w-0 flex-1 bg-white px-6 py-7 md:px-8">
+      <div className="ai-grid-bg min-w-0 flex-1 bg-white/70 px-6 py-7 md:px-8">
         {section === 'profile' && (
           <div>
             <h1 className="text-[30px] font-medium leading-[1.3] text-[#062f65]">Profile</h1>
@@ -359,7 +367,7 @@ export function SettingsScreen({
               <h2 className="text-[18px] font-medium text-[#062f65]">Colour theme</h2>
               <p className="mt-1 text-[13px] text-[#536477]">Choose how Solve looks on this device.</p>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {(['Light', 'Dark', 'System'] as const).map((mode) => {
                   const selected = theme === mode;
                   return (
@@ -374,49 +382,48 @@ export function SettingsScreen({
                     >
                       {/* Mini UI Preview */}
                       <div
-                        className={`relative h-[124px] overflow-hidden rounded-[10px] border-2 transition-all ${
-                          selected ? 'border-[#062f65]' : 'border-[#dde5ef]'
-                        } ${mode === 'Dark' ? 'bg-[#0b172a]' : 'bg-white'}`}
+                        className={`relative h-[124px] overflow-hidden rounded-[12px] border-2 transition-all ${
+                          selected ? 'border-[#2563eb]' : 'border-[#dbe4f0]'
+                        } ${mode === 'Dark' ? 'bg-[#071120]' : 'bg-white'}`}
                       >
                         <div
-                          className={`absolute inset-y-0 left-0 w-[64px] p-3 ${
-                            mode === 'Dark' ? 'bg-[#12223d]' : 'bg-[#f0f4f9]'
+                          className={`absolute inset-y-0 left-0 w-[56px] p-3 ${
+                            mode === 'Dark' ? 'bg-[#10213c]' : 'bg-[#f4f7fb]'
                           }`}
                         >
-                          <div className="h-1 w-9 rounded bg-[#536477]/40" />
-                          <div className="mt-3 h-1 w-8 rounded bg-[#536477]/30" />
+                          <div className="h-1 w-8 rounded bg-[#536477]/40" />
                           <div className="mt-3 h-1 w-7 rounded bg-[#536477]/30" />
                           <div className="mt-3 h-1 w-6 rounded bg-[#536477]/30" />
                         </div>
-                        <div className="ml-[64px] p-4">
-                          <div className="h-1 w-28 rounded bg-[#536477]/40" />
-                          <div className="mt-2.5 h-1 w-24 rounded bg-[#536477]/25" />
+                        <div className="ml-[56px] p-4">
+                          <div className="h-1 w-24 rounded bg-[#536477]/40" />
                           <div className="mt-2.5 h-1 w-20 rounded bg-[#536477]/25" />
-                          <div className="mt-7 h-4 w-14 rounded bg-[#062f65]" />
+                          <div className="mt-2.5 h-1 w-16 rounded bg-[#536477]/25" />
+                          <div className="mt-7 h-4 w-12 rounded bg-[#2563eb]" />
                         </div>
                         {mode === 'System' && (
-                          <div className="absolute inset-y-0 right-0 w-1/2 bg-[#0b172a] p-4">
-                            <div className="h-1 w-20 rounded bg-white/35" />
-                            <div className="mt-2.5 h-1 w-16 rounded bg-white/20" />
+                          <div className="absolute inset-y-0 right-0 w-1/2 bg-[#071120] p-4">
+                            <div className="h-1 w-16 rounded bg-white/35" />
                             <div className="mt-2.5 h-1 w-14 rounded bg-white/20" />
+                            <div className="mt-2.5 h-1 w-10 rounded bg-white/20" />
                           </div>
                         )}
                       </div>
 
                       <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                           <span
                             className={`flex size-4 items-center justify-center rounded-full border ${
-                              selected ? 'border-[#062f65]' : 'border-[#536477]'
+                              selected ? 'border-[#2563eb]' : 'border-[#536477]'
                             }`}
                           >
-                            {selected && <span className="size-2 rounded-full bg-[#062f65]" />}
+                            {selected && <span className="size-2 rounded-full bg-[#2563eb]" />}
                           </span>
-                          <span className="text-[14px] font-medium text-[#062f65]">{mode}</span>
+                          <span className="text-[13.5px] font-semibold text-[#041e42]">{mode}</span>
                         </div>
                         {selected && (
-                          <span className="rounded-full bg-[#f0f4f9] px-2.5 py-0.5 text-[11px] font-medium text-[#062f65]">
-                            Current theme
+                          <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#1d4ed8]">
+                            Active
                           </span>
                         )}
                       </div>
@@ -671,7 +678,7 @@ export function SettingsScreen({
                   <button
                     type="button"
                     onClick={onOpenCommandPalette}
-                    className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-[#dde5ef] bg-white px-6 py-3 text-[22px] font-medium text-[#062f65] shadow-xs hover:bg-[#fff8e5]"
+                    className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-[#dde5ef] bg-white px-6 py-3 text-[22px] font-medium text-[#062f65] shadow-xs hover:bg-[#eff6ff]"
                   >
                     ⌘ K
                   </button>
@@ -929,7 +936,7 @@ export function SettingsScreen({
               Connect only what you need. Amara takes care of the setup after you grant access.
             </p>
 
-            <div className="mt-5 rounded-[12px] bg-[#fff8e5] px-5 py-4">
+            <div className="mt-5 rounded-[12px] bg-[#eff6ff] px-5 py-4">
               <p className="text-[11px] font-bold text-[#536477]">START WITH ONE CHANNEL</p>
               <p className="mt-1 text-[15px] font-medium text-[#062f65]">
                 Connect an inbox or business number so Amara can receive enquiries.
@@ -1026,6 +1033,8 @@ export function SettingsScreen({
           <SettingsConfigurationPage
             profile={profile}
             connections={connections}
+            autonomyLevel={autonomyLevel}
+            onChangeAutonomy={onChangeAutonomy}
             onUpdateProfile={onUpdateProfile}
             onToggleConnection={onToggleConnection}
             onSaved={flashSaved}

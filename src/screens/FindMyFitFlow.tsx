@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import imgOfficialSolveAiLogo from '../assets/solve-ai-logo.png';
 import { ActionButton } from '../components/ActionButton';
+import { AiTelemetryStrip, AiWaveform } from '../components/AiVisualPrimitives';
+import { OrbitGraphic } from '../components/OrbitGraphic';
 import { SubtleConnectionBackdrop } from '../components/SubtleConnectionBackdrop';
 import type { BusinessSizeId, RouteScreen, ServiceFocusId } from '../types/app';
 
@@ -99,20 +101,22 @@ function FlowHeader({
   onHome: () => void;
 }) {
   return (
-    <header className="w-full bg-white">
-      <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-[80px]">
-        <button type="button" onClick={onHome} className="relative h-[52px] w-[142px] shrink-0 cursor-pointer">
-          <img alt="Solve AI" className="h-full w-full object-cover" src={imgOfficialSolveAiLogo} />
+    <header className="sticky top-0 z-20 w-full border-b border-[#dbe4f0]/75 bg-white/75 backdrop-blur-md">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-[80px]">
+        <button type="button" onClick={onHome} className="relative h-[44px] w-[126px] shrink-0 cursor-pointer">
+          <img alt="Solve AI" className="h-full w-full object-contain" src={imgOfficialSolveAiLogo} />
         </button>
         {centerLabel ? (
-          <p className="hidden text-[12px] font-bold tracking-wide text-[#062f65] md:block">{centerLabel}</p>
+          <p className="hidden font-mono text-[11px] font-bold tracking-wider text-[#2563eb] md:block">
+            {centerLabel}
+          </p>
         ) : (
           <span />
         )}
         <button
           type="button"
           onClick={onBack}
-          className="cursor-pointer text-[14px] font-normal text-[#062f65] hover:opacity-75"
+          className="cursor-pointer rounded-full border border-[#dbe4f0] bg-white/80 px-4 py-1.5 text-[13px] font-medium text-[#041e42] backdrop-blur-xs transition-colors hover:border-[#2563eb]/35 hover:bg-white"
         >
           {backLabel}
         </button>
@@ -123,7 +127,16 @@ function FlowHeader({
 
 function FlowContainer({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-white text-[#062f65]">
+    <div className="ai-aurora ai-grid-bg relative min-h-screen w-full overflow-x-clip bg-[#fafbfd] text-[#041e42]">
+      {/* Amara Desk ambient cobalt & indigo light washes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-24 top-16 size-[420px] rounded-full bg-[#2563eb]/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -right-20 bottom-10 size-[440px] rounded-full bg-[#4f46e5]/10 blur-3xl"
+      />
       <SubtleConnectionBackdrop />
       <div className="relative z-10">{children}</div>
     </div>
@@ -155,11 +168,21 @@ export function FindMyFitFlow({
   const [ownerName, setOwnerName] = useState('Alex Morgan');
   const [workEmail, setWorkEmail] = useState('alex@northstar.studio');
   const [password, setPassword] = useState('••••••••••••');
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [signupPhase, setSignupPhase] = useState<'details' | 'verify'>('details');
+  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [verifiedSuccess, setVerifiedSuccess] = useState(false);
 
   const [salesEmail, setSalesEmail] = useState('alex@northstar.studio');
   const [salesBusiness, setSalesBusiness] = useState('Northstar Studio');
   const [salesHelp, setSalesHelp] = useState('Conversations, follow-up and a tailored setup.');
   const [salesSubmitted, setSalesSubmitted] = useState(false);
+  const [currency, setCurrency] = useState<'NGN' | 'USD'>('NGN');
+
+  const fmtMonthly = (usd: number) =>
+    currency === 'NGN' ? `₦${Math.round(usd * 1580).toLocaleString()}` : `$${usd}`;
+  const fmtMinute = () => (currency === 'NGN' ? '₦585/min' : '$0.370/min');
 
   const sizeMeta = BUSINESS_SIZES.find((s) => s.id === businessSize) ?? BUSINESS_SIZES[0];
   const serviceMeta = SERVICES.find((s) => s.id === serviceFocus) ?? SERVICES[0];
@@ -173,92 +196,146 @@ export function FindMyFitFlow({
           onBack={() => onNavigate('home')}
           onHome={() => onNavigate('home')}
         />
-        <main className="mx-auto max-w-[1440px] px-6 pb-16 pt-[32px] md:px-12 lg:px-[80px]" data-node-id="1:1007">
-          <div className="grid grid-cols-1 gap-[48px] lg:grid-cols-12 lg:gap-[60px]">
-            <div className="flex flex-col justify-between lg:col-span-6">
-              <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">WELCOME BACK</p>
-                <h1 className="mt-[20px] text-[40px] font-medium leading-[1.15] text-[#062f65] sm:text-[60px]">
-                  <span className="block">Pick up right where</span>
-                  <span className="block">Amara left off.</span>
-                </h1>
-                <p className="mt-[24px] text-[18px] font-normal leading-[1.35] text-[#546b8c] sm:text-[20px]">
-                  Sign in to your existing workspace to review approvals, check calls, and manage your assistant.
-                </p>
+        <main
+          className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1280px] items-center justify-center px-6 py-10 md:px-12 lg:px-[72px]"
+          data-node-id="1:1007"
+        >
+          <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Left Section: Brand Narrative & Live Amara Orb */}
+            <motion.div
+              initial={{ opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+              className="flex flex-col gap-6 lg:col-span-6"
+            >
+              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#2563eb]/20 bg-white/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-md">
+                <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+                  SOLVE AI · AMARA DESK
+                </span>
+                <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3" />
+              </div>
 
-                <div className="mt-[36px] flex flex-col gap-[24px] rounded-[16px] bg-[#f0f4f9] p-[28px] text-[20px] font-medium leading-[1.25] text-[#062f65] sm:text-[22px]">
-                  <p className="whitespace-pre-wrap">{'01  Review pending approvals'}</p>
-                  <p className="whitespace-pre-wrap">{'02  Check calls and conversations'}</p>
-                  <p className="whitespace-pre-wrap">{'03  Adjust details whenever you need'}</p>
+              <div>
+                <h1 className="font-display text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-[#041e42] sm:text-[50px]">
+                  Welcome back to{' '}
+                  <span className="font-editorial font-normal italic text-[#2563eb]">Amara.</span>
+                </h1>
+                <p className="mt-4 max-w-[490px] text-[16.5px] leading-[1.55] text-[#4b5e76]">
+                  Step right back into your live conversations, pending approvals, and autonomous voice workflows.
+                </p>
+              </div>
+
+              <div className="ai-glass-card flex items-center gap-5 rounded-[22px] p-5 backdrop-blur-xl">
+                <div className="size-[72px] shrink-0">
+                  <OrbitGraphic state="listening" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-bold text-[#041e42]">Amara Neural Engine</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+                      ONLINE
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[13.5px] leading-[1.45] text-[#4b5e76]">
+                    Voice calls, WhatsApp threads, and calendar bookings stay synced under your guardrails.
+                  </p>
                 </div>
               </div>
 
-              <p className="mt-10 text-[14px] font-normal text-[#546b8c]">
-                Prototype uses sample details. Logging in opens your existing workspace.
-              </p>
-            </div>
+              <AiTelemetryStrip model="Amara-Core v2.4" latency="290ms" confidence="98.4%" guardrails="Active" />
+            </motion.div>
 
-            <form
-              className="flex flex-col justify-between gap-[22px] rounded-[16px] bg-[#f0f4f9] p-[28px] sm:p-[36px] lg:col-span-6"
+            {/* Right Section: Sign-in Card */}
+            <motion.form
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.45, delay: 0.06, ease: 'easeOut' }}
+              className="ai-glass-card flex w-full max-w-[490px] flex-col gap-6 rounded-[26px] p-8 backdrop-blur-xl sm:p-10 lg:col-span-6 lg:ml-auto"
               onSubmit={(e) => {
                 e.preventDefault();
                 onNavigate('dashboard-home');
               }}
             >
-              <div className="flex flex-col gap-[22px]">
-                <div>
-                  <h2 className="text-[28px] font-medium leading-[1.2] text-[#062f65] sm:text-[32px]">
-                    Sign in to your workspace
-                  </h2>
-                  <p className="mt-[10px] text-[16px] font-normal text-[#546b8c]">
-                    Enter your workspace email and password, or continue with Google.
-                  </p>
-                </div>
+              <div>
+                <h2 className="font-display text-[26px] font-bold leading-[1.15] text-[#041e42]">
+                  Sign in to workspace
+                </h2>
+                <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                  Enter your credentials to resume your Amara session.
+                </p>
+              </div>
 
-                <label className="flex flex-col gap-[10px]">
-                  <span className="text-[14px] font-medium text-[#062f65]">Work email</span>
+              <div className="flex flex-col gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-[#041e42]">Work email</span>
                   <input
                     type="email"
                     required
                     value={workEmail}
                     onChange={(e) => setWorkEmail(e.target.value)}
-                    className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
+                    className="h-[48px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
                   />
                 </label>
 
-                <label className="flex flex-col gap-[10px]">
-                  <span className="text-[14px] font-medium text-[#062f65]">Password</span>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
-                  />
+                <label className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
+                    <button
+                      type="button"
+                      onClick={() => setResetSent(true)}
+                      className="cursor-pointer text-[12px] font-semibold text-[#2563eb] hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative flex items-center">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-[48px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3.5 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
                 </label>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <ActionButton type="submit" label="Sign in" arrow="↗" variant="forest" />
+                {resetSent && (
+                  <p className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[12.5px] font-medium text-emerald-800">
+                    ✓ Password reset link sent to {workEmail}.
+                  </p>
+                )}
+
+                <div className="flex flex-col gap-2.5 pt-2">
+                  <ActionButton type="submit" label="Sign in to workspace" arrow="↗" variant="navy" className="w-full justify-center" />
                   <ActionButton
                     label="Continue with Google"
                     arrow="→"
                     variant="outline"
+                    className="w-full justify-center"
                     onClick={() => onNavigate('dashboard-home')}
                   />
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#dde5ef] pt-5 text-[15px]">
-                <span className="text-[#546b8c]">New to Solve AI?</span>
+              <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13.5px]">
+                <span className="text-[#4b5e76]">New to Solve AI?</span>
                 <button
                   type="button"
                   onClick={() => onNavigate('create-workspace')}
-                  className="cursor-pointer font-medium text-[#062f65] hover:underline"
+                  className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
                 >
                   Create workspace →
                 </button>
               </div>
-            </form>
+            </motion.form>
           </div>
         </main>
       </FlowContainer>
@@ -278,8 +355,8 @@ export function FindMyFitFlow({
           <p className="text-[12px] font-bold leading-[1.2] text-[#062f65] whitespace-pre-wrap">
             {'YOUR BUSINESS. YOUR BUDGET.   /   01 / 02'}
           </p>
-          <div className="mt-[20px] h-[4px] w-full overflow-hidden rounded-[16px] bg-[#f0f4f9]">
-            <div className="h-full w-1/2 rounded-[16px] bg-[#f9b300]" />
+          <div className="mt-[20px] h-[5px] w-full overflow-hidden rounded-[16px] bg-[#dbe4f0]">
+            <div className="h-full w-1/2 rounded-[16px] bg-gradient-to-r from-[#041e42] to-[#2563eb]" />
           </div>
           <h1 className="mt-[44px] max-w-[1000px] text-[42px] font-medium leading-[1.2] text-[#062f65] sm:text-[60px]">
             <span className="block">A plan that starts</span>
@@ -301,8 +378,8 @@ export function FindMyFitFlow({
                     onSelectSize(item.id);
                     onNavigate('fit-services');
                   }}
-                  className={`flex min-h-[270px] cursor-pointer flex-col justify-between rounded-[16px] p-[26px] text-left transition-all hover:ring-2 hover:ring-[#062f65]/30 ${
-                    selected ? 'bg-[#f0f4f9] ring-2 ring-[#062f65]' : 'bg-[#f0f4f9]'
+                  className={`ai-glass-card flex min-h-[260px] cursor-pointer flex-col justify-between rounded-[18px] p-[26px] text-left transition-all hover:-translate-y-0.5 hover:border-[#2563eb]/50 ${
+                    selected ? 'ring-2 ring-[#2563eb]' : ''
                   }`}
                 >
                   <div>
@@ -338,8 +415,8 @@ export function FindMyFitFlow({
           <p className="text-[12px] font-bold leading-[1.2] text-[#062f65] whitespace-pre-wrap">
             {'YOUR BUSINESS. YOUR BUDGET.   /   02 / 02'}
           </p>
-          <div className="mt-[20px] h-[4px] w-full overflow-hidden rounded-[16px] bg-[#f0f4f9]">
-            <div className="h-full w-full rounded-[16px] bg-[#f9b300]" />
+          <div className="mt-[20px] h-[5px] w-full overflow-hidden rounded-[16px] bg-[#dbe4f0]">
+            <div className="h-full w-full rounded-[16px] bg-gradient-to-r from-[#041e42] to-[#2563eb]" />
           </div>
           <h1 className="mt-[44px] max-w-[1000px] text-[42px] font-medium leading-[1.2] text-[#062f65] sm:text-[60px]">
             <span className="block">What should Amara</span>
@@ -364,8 +441,8 @@ export function FindMyFitFlow({
                     onSelectService(item.id);
                     onNavigate('fit-recommendation');
                   }}
-                  className={`flex min-h-[290px] cursor-pointer flex-col justify-between rounded-[16px] p-[26px] text-left transition-all hover:ring-2 hover:ring-[#062f65]/30 ${
-                    selected ? 'bg-[#f0f4f9] ring-2 ring-[#062f65]' : 'bg-[#f0f4f9]'
+                  className={`ai-glass-card flex min-h-[290px] cursor-pointer flex-col justify-between rounded-[20px] p-[26px] text-left transition-all hover:-translate-y-0.5 hover:border-[#2563eb]/50 ${
+                    selected ? 'ring-2 ring-[#2563eb]' : ''
                   }`}
                 >
                   <div>
@@ -407,36 +484,54 @@ export function FindMyFitFlow({
           </p>
 
           <div className="mt-[40px] grid grid-cols-1 gap-[28px] lg:grid-cols-12">
-            <div className="flex min-h-[360px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px] lg:col-span-4">
+            <div className="ai-glass-card flex min-h-[360px] flex-col justify-between rounded-[22px] p-[28px] lg:col-span-4">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">YOUR ANSWERS</p>
-                <p className="mt-[24px] text-[27px] font-medium leading-[1.2] text-[#062f65]">{sizeMeta.title}</p>
-                <p className="mt-[14px] text-[23px] font-medium leading-[1.2] text-[#062f65]">{serviceMeta.title}</p>
-                <p className="mt-[28px] text-[18px] font-normal leading-[1.2] text-[#546b8c]">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">YOUR ANSWERS</p>
+                <p className="font-display mt-[24px] text-[27px] font-bold leading-[1.2] text-[#041e42]">{sizeMeta.title}</p>
+                <p className="font-display mt-[14px] text-[22px] font-semibold leading-[1.2] text-[#041e42]">{serviceMeta.title}</p>
+                <p className="mt-[28px] text-[16px] font-normal leading-[1.45] text-[#4b5e76]">
                   You stay in control of service scope, usage and approvals.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('fit-size')}
-                className="mt-6 cursor-pointer text-left text-[16px] font-medium text-[#062f65] hover:underline"
+                className="mt-6 cursor-pointer text-left text-[15px] font-semibold text-[#2563eb] hover:underline"
               >
-                Change my answers  →
+                Change my answers →
               </button>
             </div>
 
-            <div className="flex min-h-[360px] flex-col justify-between rounded-[16px] bg-[#062f65] p-[32px] text-white lg:col-span-8">
+            <div className="ai-obsidian-panel flex min-h-[360px] flex-col justify-between rounded-[24px] p-[32px] text-white lg:col-span-8">
               <div>
-                <p className="text-[12px] font-bold leading-[1.2] text-[#f9b300]">RECOMMENDED STARTING BUDGET</p>
-                <p className="mt-[18px] text-[34px] font-medium leading-[1.2]">Flexible usage</p>
-                <p className="mt-[14px] text-[36px] font-medium leading-[1.2] sm:text-[42px]">
-                  ${estimate.monthly} / month estimated
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
+                    RECOMMENDED STARTING BUDGET
+                  </p>
+                  <div className="inline-flex rounded-full border border-white/15 bg-white/10 p-1">
+                    {(['NGN', 'USD'] as const).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setCurrency(code)}
+                        className={`cursor-pointer rounded-full px-3 py-0.5 font-mono text-[11px] font-bold transition-all ${
+                          currency === code ? 'bg-[#2563eb] text-white' : 'text-white/75 hover:text-white'
+                        }`}
+                      >
+                        {code === 'NGN' ? '₦ NGN' : '$ USD'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="font-display mt-[18px] text-[30px] font-bold leading-[1.2]">Flexible usage</p>
+                <p className="font-display mt-[12px] text-[36px] font-bold leading-[1.15] sm:text-[42px]">
+                  {fmtMonthly(estimate.monthly)} / month estimated
                 </p>
-                <p className="mt-[14px] text-[19px] font-normal leading-[1.2] text-white">
-                  {estimate.minutes} call minutes × $0.370/min
+                <p className="mt-[12px] font-mono text-[16px] font-normal text-[#93c5fd]">
+                  {estimate.minutes} call minutes × {fmtMinute()}
                 </p>
-                <div className="mt-[18px] text-[16px] font-normal leading-[1.35] text-white/90">
-                  <p>An indicative usage budget, not a new subscription price.</p>
+                <div className="mt-[18px] text-[15px] font-normal leading-[1.45] text-white/85">
+                  <p>An indicative usage budget, not a rigid subscription lock-in.</p>
                   <p>Actual spend follows usage. Review terms before purchase.</p>
                 </div>
               </div>
@@ -444,7 +539,8 @@ export function FindMyFitFlow({
                 <ActionButton
                   label="Start with a free preview"
                   arrow="↗"
-                  variant="forest"
+                  variant="navy"
+                  className="!bg-[#2563eb] !text-white"
                   onClick={() => onNavigate('create-workspace')}
                 />
               </div>
@@ -470,7 +566,7 @@ export function FindMyFitFlow({
           </div>
 
           <p className="mt-[48px] text-[13px] font-normal leading-[1.2] text-[#546b8c]">
-            Prototype estimate · Starting volumes are assumptions, not usage limits or a binding quote.
+            Estimated monthly allocation · Adjust minutes or channels anytime before going live.
           </p>
         </main>
       </FlowContainer>
@@ -493,66 +589,77 @@ export function FindMyFitFlow({
             Different ways to lighten the load.
           </h1>
           <p className="mt-[18px] text-[18px] font-normal leading-[1.2] text-[#546b8c] sm:text-[20px]">
-            Choose the starting point that fits. No commitment is made in this prototype.
+            Choose the starting point that fits. Adjust your plan anytime before going live.
           </p>
 
           <div className="mt-[44px] grid grid-cols-1 gap-[22px] lg:grid-cols-3">
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px]">
+            <div className="ai-glass-card flex min-h-[430px] flex-col justify-between rounded-[22px] p-[28px]">
               <div>
-                <p className="text-[28px] font-medium leading-[1.2] text-[#062f65]">Free preview</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2] text-[#062f65]">$0 / month</p>
-                <p className="mt-[16px] text-[17px] font-normal text-[#062f65]">Explore before you commit.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px] text-[#062f65]">
-                  <li>✓  50 bonus minutes in the sample workspace</li>
-                  <li>✓  Meet Amara and explore setup</li>
-                  <li>✓  Review your boundaries before activation</li>
+                <p className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">Free preview</p>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2] text-[#041e42]">
+                  {fmtMonthly(0)} / month
+                </p>
+                <p className="mt-[14px] text-[16px] font-normal text-[#4b5e76]">Explore before you commit.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-[#041e42]">
+                  <li>✓ 50 bonus minutes in your workspace</li>
+                  <li>✓ Meet Amara and test voice setup</li>
+                  <li>✓ Review your guardrails before launch</li>
                 </ul>
               </div>
               <ActionButton
                 label="Start free"
                 arrow="→"
                 variant="outline"
-                className="mt-6 w-fit border-[#182c2b] bg-transparent text-[#182c2b]"
-                onClick={() => onNavigate('create-workspace')}
-              />
-            </div>
-
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#062f65] p-[28px] text-white">
-              <div>
-                <p className="text-[28px] font-medium leading-[1.2]">Flexible usage</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2]">$0.370 / minute</p>
-                <p className="mt-[16px] text-[17px] font-normal">A budget that follows your usage.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px]">
-                  <li>✓  Choose the services you need</li>
-                  <li>✓  Use the recommendation as a starting budget</li>
-                  <li>✓  Review payment and usage in Billing</li>
-                </ul>
-              </div>
-              <ActionButton
-                label="Explore with a free preview"
-                arrow="↗"
-                variant="forest"
                 className="mt-6 w-fit"
                 onClick={() => onNavigate('create-workspace')}
               />
             </div>
 
-            <div className="flex min-h-[430px] flex-col justify-between rounded-[16px] bg-[#f0f4f9] p-[28px]">
+            <div className="ai-obsidian-panel flex min-h-[430px] flex-col justify-between rounded-[24px] p-[28px] text-white">
               <div>
-                <p className="text-[28px] font-medium leading-[1.2] text-[#062f65]">Tailored setup</p>
-                <p className="mt-[22px] text-[34px] font-medium leading-[1.2] text-[#062f65]">Let’s talk</p>
-                <p className="mt-[16px] text-[17px] font-normal text-[#062f65]">For more complex business needs.</p>
-                <ul className="mt-[24px] flex flex-col gap-[16px] text-[16px] text-[#062f65]">
-                  <li>✓  Discuss your service mix and volume</li>
-                  <li>✓  Review integrations and permissions</li>
-                  <li>✓  Agree scope and pricing before purchase</li>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-[26px] font-bold leading-[1.2]">Flexible usage</p>
+                  <button
+                    type="button"
+                    onClick={() => setCurrency((c) => (c === 'NGN' ? 'USD' : 'NGN'))}
+                    className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#93c5fd] hover:bg-white/20"
+                  >
+                    {currency === 'NGN' ? '₦ NGN' : '$ USD'}
+                  </button>
+                </div>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2]">{fmtMinute()}</p>
+                <p className="mt-[14px] text-[16px] font-normal text-white/80">A budget that follows your usage.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-white/90">
+                  <li>✓ Choose the channels you need</li>
+                  <li>✓ Supports English, Pidgin, Yoruba, Hausa &amp; Igbo</li>
+                  <li>✓ Pay in NGN or USD with live minute tracking</li>
+                </ul>
+              </div>
+              <ActionButton
+                label="Explore with a free preview"
+                arrow="↗"
+                variant="navy"
+                className="mt-6 w-fit !bg-[#2563eb] !text-white"
+                onClick={() => onNavigate('create-workspace')}
+              />
+            </div>
+
+            <div className="ai-glass-card flex min-h-[430px] flex-col justify-between rounded-[22px] p-[28px]">
+              <div>
+                <p className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">Tailored setup</p>
+                <p className="font-display mt-[20px] text-[34px] font-bold leading-[1.2] text-[#041e42]">Let’s talk</p>
+                <p className="mt-[14px] text-[16px] font-normal text-[#4b5e76]">For enterprise &amp; agency teams.</p>
+                <ul className="mt-[24px] flex flex-col gap-[14px] text-[15px] text-[#041e42]">
+                  <li>✓ Dedicated multi-workspace architecture</li>
+                  <li>✓ Custom CRM, ERP &amp; WhatsApp integrations</li>
+                  <li>✓ Tailored SLA and onboarding team</li>
                 </ul>
               </div>
               <ActionButton
                 label="Talk to Solve"
                 arrow="→"
                 variant="outline"
-                className="mt-6 w-fit border-[#182c2b] bg-transparent text-[#182c2b]"
+                className="mt-6 w-fit"
                 onClick={() => onNavigate('talk-to-solve')}
               />
             </div>
@@ -625,7 +732,7 @@ export function FindMyFitFlow({
               </ul>
             </motion.div>
 
-            <div className="rounded-[16px] bg-[#f0f4f9] p-[36px] lg:col-span-6">
+            <div className="ai-glass-card rounded-[24px] p-[36px] backdrop-blur-xl lg:col-span-6">
               {salesSubmitted ? (
                 <div className="flex h-full flex-col justify-between gap-6 py-6">
                   <div>
@@ -695,7 +802,7 @@ export function FindMyFitFlow({
                     />
                   </label>
 
-                  <p className="text-[15px] font-normal text-[#546b8c]">Sample enquiry · No personal data is sent.</p>
+                  <p className="text-[13px] font-normal text-[#4b5e76]">Your enquiry is ready to be routed to our onboarding team.</p>
 
                   <div className="flex flex-col items-start gap-4">
                     <ActionButton type="submit" label="Preview enquiry confirmation" arrow="↗" variant="forest" />
@@ -724,95 +831,244 @@ export function FindMyFitFlow({
         onBack={() => onNavigate('home')}
         onHome={() => onNavigate('home')}
       />
-      <main className="mx-auto max-w-[1440px] px-6 pb-16 pt-[32px] md:px-12 lg:px-[80px]" data-node-id="3:1799">
-        <div className="grid grid-cols-1 gap-[60px] lg:grid-cols-12">
-          <div className="flex flex-col justify-between lg:col-span-6">
-            <div>
-              <p className="text-[12px] font-bold leading-[1.2] text-[#062f65]">MAKE SPACE FOR WHAT’S NEXT</p>
-              <h1 className="mt-[20px] text-[44px] font-medium leading-[1.2] text-[#062f65] sm:text-[62px]">
-                <span className="block">Your lighter day</span>
-                <span className="block">starts here.</span>
-              </h1>
-              <p className="mt-[28px] text-[20px] font-normal leading-[1.35] text-[#546b8c]">
-                Create a workspace, tell Amara about your business, then verify what she prepares. You approve the setup.
-              </p>
+      <main
+        className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1280px] items-center justify-center px-6 py-10 md:px-12 lg:px-[72px]"
+        data-node-id="3:1799"
+      >
+        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Section: Voice-Led Onboarding Preview & Living Orb */}
+          <motion.div
+            initial={{ opacity: 0, x: -18 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="flex flex-col gap-6 lg:col-span-6"
+          >
+            <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#2563eb]/20 bg-white/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-md">
+              <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+              <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#1d4ed8]">
+                {signupPhase === 'verify' ? 'STEP 2 OF 2 · VERIFY EMAIL' : 'STEP 1 OF 2 · CREATE WORKSPACE'}
+              </span>
+              <AiWaveform active bars={6} colorClass="bg-[#2563eb]" heightClass="h-3" />
+            </div>
 
-              <div className="mt-[44px] flex flex-col gap-[28px] rounded-[16px] bg-[#f0f4f9] p-[30px] text-[22px] font-medium leading-[1.2] text-[#062f65]">
-                <p className="whitespace-pre-wrap">{'01  Tell Amara about your business'}</p>
-                <p className="whitespace-pre-wrap">{'02  Review your prepared setup'}</p>
-                <p className="whitespace-pre-wrap">{'03  Connect a channel when you’re ready'}</p>
+            <div>
+              <h1 className="font-display text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-[#041e42] sm:text-[50px]">
+                Meet <span className="font-editorial font-normal italic text-[#2563eb]">Amara,</span>
+                <span className="block">your AI operator.</span>
+              </h1>
+              <p className="mt-4 max-w-[490px] text-[16.5px] leading-[1.55] text-[#4b5e76]">
+                Create your workspace, choose Amara’s voice, and let her configure your calls, WhatsApp, and booking rules in seconds.
+              </p>
+            </div>
+
+            <div className="ai-glass-card flex items-center gap-5 rounded-[22px] p-5 backdrop-blur-xl">
+              <div className="size-[72px] shrink-0">
+                <OrbitGraphic state={signupPhase === 'verify' ? 'synthesizing' : 'listening'} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-bold text-[#041e42]">
+                  {signupPhase === 'verify' ? 'Verifying your workspace identity…' : 'Voice-first setup starts next'}
+                </p>
+                <ul className="mt-2 flex flex-col gap-1 text-[13px] text-[#4b5e76]">
+                  <li>✓ Pick from 8 natural studio voices</li>
+                  <li>✓ 1-URL instant knowledge graph or guided voice Q&amp;A</li>
+                  <li>✓ Full control over autonomy &amp; approvals</li>
+                </ul>
               </div>
             </div>
 
-            <p className="mt-10 text-[14px] font-normal text-[#546b8c]">
-              Prototype uses sample details. No real account is created or payment taken.
-            </p>
-          </div>
+            <AiTelemetryStrip model="Amara-Voice v2.4" latency="280ms" confidence="99.1%" guardrails="Ready" />
+          </motion.div>
 
-          <form
-            className="flex flex-col gap-[22px] rounded-[16px] bg-[#f0f4f9] p-[36px] lg:col-span-6"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onWorkspaceCreated(ownerName, workEmail);
-            }}
+          {/* Right Section: Create Workspace / OTP Verification Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, delay: 0.06, ease: 'easeOut' }}
+            className="ai-glass-card w-full max-w-[500px] rounded-[26px] p-8 backdrop-blur-xl sm:p-10 lg:col-span-6 lg:ml-auto"
           >
-            <div>
-              <h2 className="text-[32px] font-medium leading-[1.2] text-[#062f65]">Start with a free preview</h2>
-              <p className="mt-[10px] text-[17px] font-normal text-[#546b8c]">
-                No payment details. Nothing goes live without you.
-              </p>
-            </div>
+            <AnimatePresence mode="wait">
+              {signupPhase === 'details' ? (
+                <motion.form
+                  key="signup-details"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28 }}
+                  className="flex flex-col gap-5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSignupPhase('verify');
+                  }}
+                >
+                  <div>
+                    <h2 className="font-display text-[26px] font-bold leading-[1.15] text-[#041e42]">
+                      Create your workspace
+                    </h2>
+                    <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                      No credit card needed. Launch your free Amara preview.
+                    </p>
+                  </div>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Your name</span>
-              <input
-                type="text"
-                required
-                value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
-              />
-            </label>
+                  <div className="flex flex-col gap-4">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[13px] font-semibold text-[#041e42]">Your name</span>
+                      <input
+                        type="text"
+                        required
+                        value={ownerName}
+                        onChange={(e) => setOwnerName(e.target.value)}
+                        className="h-[48px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                      />
+                    </label>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Work email</span>
-              <input
-                type="email"
-                required
-                value={workEmail}
-                onChange={(e) => setWorkEmail(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
-              />
-            </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[13px] font-semibold text-[#041e42]">Work email</span>
+                      <input
+                        type="email"
+                        required
+                        value={workEmail}
+                        onChange={(e) => setWorkEmail(e.target.value)}
+                        className="h-[48px] rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                      />
+                    </label>
 
-            <label className="flex flex-col gap-[10px]">
-              <span className="text-[14px] font-medium text-[#062f65]">Password</span>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-[56px] rounded-[8px] bg-white px-[16px] text-[17px] text-[#062f65] outline-none focus:ring-2 focus:ring-[#062f65]"
-              />
-            </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[13px] font-semibold text-[#041e42]">Password</span>
+                      <div className="relative flex items-center">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="h-[48px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] px-4 pr-16 text-[15px] text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-3.5 cursor-pointer text-[12px] font-semibold text-[#4b5e76] hover:text-[#041e42]"
+                        >
+                          {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                      </div>
+                    </label>
+                  </div>
 
-            <p className="text-[15px] font-normal leading-[1.35] text-[#546b8c]">
-              By continuing, you agree to review the service terms before activating any paid services.
-            </p>
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <ActionButton type="submit" label="Continue to verification" arrow="→" variant="navy" className="w-full justify-center" />
+                    <ActionButton
+                      label="Continue with Google"
+                      arrow="↗"
+                      variant="outline"
+                      className="w-full justify-center"
+                      onClick={() => setSignupPhase('verify')}
+                    />
+                  </div>
 
-            <ActionButton type="submit" label="Create workspace" arrow="↗" variant="forest" className="w-fit" />
+                  <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13.5px]">
+                    <span className="text-[#4b5e76]">Already have a workspace?</span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('sign-in')}
+                      className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
+                    >
+                      Sign in →
+                    </button>
+                  </div>
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="signup-verify"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28 }}
+                  className="flex flex-col gap-5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setVerifiedSuccess(true);
+                    window.setTimeout(() => {
+                      onWorkspaceCreated(ownerName, workEmail);
+                    }, 550);
+                  }}
+                >
+                  <div>
+                    <h2 className="font-display text-[26px] font-bold leading-[1.2] text-[#041e42]">
+                      Verify your email
+                    </h2>
+                    <p className="mt-1.5 text-[14px] text-[#4b5e76]">
+                      Enter the 6-digit code sent to <strong className="text-[#041e42]">{workEmail}</strong>
+                    </p>
+                  </div>
 
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[15px]">
-              <span className="text-[#546b8c]">Already have a workspace?</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('dashboard-home')}
-                className="cursor-pointer font-medium text-[#062f65] hover:underline"
-              >
-                Sign in →
-              </button>
-            </div>
-          </form>
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="grid w-full grid-cols-6 gap-2.5">
+                      {otpDigits.map((digit, idx) => (
+                        <input
+                          key={idx}
+                          id={`otp-box-${idx}`}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          required
+                          value={digit}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, '').slice(-1);
+                            setOtpDigits((prev) => prev.map((d, i) => (i === idx ? val : d)));
+                            if (val && idx < 5) {
+                              document.getElementById(`otp-box-${idx + 1}`)?.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && !digit && idx > 0) {
+                              document.getElementById(`otp-box-${idx - 1}`)?.focus();
+                            }
+                          }}
+                          className="h-[54px] w-full rounded-[12px] border border-[#dbe4f0] bg-[#f8fafd] text-center font-mono text-[22px] font-bold text-[#041e42] outline-none transition-all focus:border-[#2563eb] focus:bg-white focus:ring-4 focus:ring-[#2563eb]/10"
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOtpDigits(['4', '8', '2', '9', '1', '0'])}
+                      className="cursor-pointer text-[12.5px] font-semibold text-[#2563eb] hover:underline"
+                    >
+                      Auto-fill verification code (482910)
+                    </button>
+                  </div>
+
+                  {verifiedSuccess ? (
+                    <motion.div
+                      initial={{ scale: 0.95, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-[14px] font-semibold text-emerald-800"
+                    >
+                      ✓ Account verified! Introducing Amara…
+                    </motion.div>
+                  ) : (
+                    <ActionButton
+                      type="submit"
+                      label="Verify & choose Amara’s voice"
+                      arrow="↗"
+                      variant="navy"
+                      className="w-full justify-center"
+                    />
+                  )}
+
+                  <div className="flex items-center justify-between border-t border-[#dbe4f0] pt-4 text-[13px]">
+                    <button
+                      type="button"
+                      onClick={() => setSignupPhase('details')}
+                      className="cursor-pointer font-semibold text-[#2563eb] hover:underline"
+                    >
+                      ← Edit details
+                    </button>
+                    <span className="text-[#4b5e76]">Voice setup next</span>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </main>
     </FlowContainer>
